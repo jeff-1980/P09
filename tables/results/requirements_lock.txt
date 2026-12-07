@@ -1,0 +1,11 @@
+python==3.13.18
+numpy==2.4.6
+pandas==2.2.3
+scipy==1.16.3
+scikit-learn==1.6.1
+lightgbm==4.6.0
+pyarrow==23.0.1
+platform==Linux-6.6.159+-x86_64-with-glibc2.39
+seed==42
+max_batches==5
+n_boot==1000

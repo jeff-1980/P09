@@ -1,0 +1,5 @@
+protocol,folds,train_fdr,test_fdr,train_sub,test_sub,sub_overlap_tr_te,sub_overlap_vs_hi49,fdr_overlap_vs_hi49,train_rows,test_rows,test_rev_prev
+Dual_Y1toY2_Base2023_04_01,1,86,49,59,43,0,43,49,751778,426272,0.14403244876510773
+Dual_Y1toY2_Cutoff2024_03_31,1,91,49,57,41,0,36,41,794134,425794,0.1509227466803196
+ModeratePV_Y1toY2_FeederDisjoint,1,73,48,51,42,0,14,0,639962,418461,0.07643245129175717
+Res194_Y1toY2_5Fold_Total,5,194,194,116,116,116,-1,-1,1694294,1688959,0.04467426385128354

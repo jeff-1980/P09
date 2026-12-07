@@ -1,0 +1,2 @@
+p1_a1_rmse,p2a_a1_rmse,p2a_degradation_pct,p2a_a3_rmse,p2a_a3_gain_pct,ne_post_hi_irr_a1_frozen_rmse,ne_post_hi_irr_a3_updated_rmse,ne_post_gain_pct,kill_test_pass_degradation_gt_10pct,kill_test_pass_ne_gain_gt_5pct
+8.741305006494763,13.740760837164952,57.19347199251838,11.262914946289406,18.03281434150036,23.61891620962173,14.056161985928316,40.48769274094718,True,True

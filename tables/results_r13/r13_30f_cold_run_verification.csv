@@ -1,0 +1,6 @@
+artifact_csv,verification_scope,bundled_rows,cold_run_rows,columns_match,max_abs_numeric_diff,string_mismatches,status
+r13_30f_primary_summary.csv,post_panel_build_panel_joined_parquet,12,12,True,0.0,0,PASS_EXACT_ZERO
+r13_30f_paired_bootstrap_cis.csv,post_panel_build_panel_joined_parquet,33,33,True,0.0,0,PASS_EXACT_ZERO
+r13_30f_fixed_s0_expost_matched_fpr.csv,post_panel_build_panel_joined_parquet,6,6,True,0.0,0,PASS_EXACT_ZERO
+r13_30f_four_cell_matrix.csv,post_panel_build_panel_joined_parquet,6,6,True,3.552713678800501e-15,0,PASS_WITHIN_FP64_TOL
+r13_30f_top20_shortlists.csv,post_panel_build_panel_joined_parquet,180,180,True,0.0,0,PASS_EXPORTED_9x20

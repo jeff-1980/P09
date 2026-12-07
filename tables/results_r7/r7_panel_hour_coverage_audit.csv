@@ -1,0 +1,2 @@
+t_min_utc,t_max_utc,span_hours_per_feeder,n_feeders,total_possible_rows,total_retained_rows,retained_frac,missing_hour_frac,min_feeder_retained_frac,p05_feeder_retained_frac,med_feeder_retained_frac
+2023-04-01 00:00:00+00:00,2025-03-31 21:00:00+00:00,17542,200,3508400,3488345,0.9942837190742219,0.005716280925778139,0.9123817124615209,0.9677288792612018,0.9991734123817124

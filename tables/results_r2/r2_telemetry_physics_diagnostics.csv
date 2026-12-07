@@ -1,0 +1,11 @@
+metric,value,n
+top5_S_missed_by_top5_absP_frac,0.036716393950165696,174418
+top5_Imax_missed_by_top5_absP_frac,0.3042558436867543,174419
+jaccard_top5_absP_vs_S,0.9291679109842829,3488345
+jaccard_top5_absP_vs_Imax,0.5334438163227627,3488345
+feeder_Ipen95_to_Imax95_median,0.48840879317232777,149
+feeder_Ipen95_to_Imax95_p95,0.6389418359753355,149
+res194_rev_stress_prev_le_-0.5kW_per_HU,0.07093143787946098,3383253
+res194_rev_stress_prev_le_-1.0kW_per_HU,0.04141044137107098,3383253
+res194_rev_stress_prev_le_-1.5kW_per_HU,0.025291339429832766,3383253
+res194_rev_stress_prev_le_-2.0kW_per_HU,0.016362654522141855,3383253

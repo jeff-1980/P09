@@ -1,0 +1,199 @@
+{
+  "created": "2026-04-13T07:22:37.913856+00:00",
+  "modified": "2026-09-07T06:06:49.931447+00:00",
+  "id": 19550073,
+  "conceptrecid": "17831176",
+  "doi": "10.5281/zenodo.19550073",
+  "conceptdoi": "10.5281/zenodo.17831176",
+  "doi_url": "https://doi.org/10.5281/zenodo.19550073",
+  "metadata": {
+    "title": "Real-world energy data of 200 feeders from low-voltage grids with metadata in Germany over two years",
+    "doi": "10.5281/zenodo.19550073",
+    "publication_date": "2026-04-13",
+    "description": "<p>In this dataset, we provide <strong>FeederBW</strong>, a real-world energy dataset of 200 feeders from low-voltage grids with metadata in Germany over two years. The data was collected by the distribution system operator Netze BW in the southwest of Germany. The dataset is published by Netze BW together with the Institute for Automation and Applied Informatics (IAI) at the Karlsruhe Institute of Technology (KIT).&nbsp;</p>\n<p>When using the dataset in any context, e.g. a publication, <strong>please cite</strong> the corresponding paper, published in Nature Scientific Data: <a href=\"https://www.nature.com/articles/s41597-026-08152-9\">https://www.nature.com/articles/s41597-026-08152-9</a> <em>(the arXiv version is outdated, but still available here: <a href=\"https://arxiv.org/abs/2602.03521\">https://arxiv.org/abs/2602.03521</a>)</em></p>\n<p>A <strong>code companion</strong> is available under GitHub: <a href=\"https://github.com/KIT-IAI/FeederBW\" rel=\"noopener\">https://github.com/KIT-IAI/FeederBW</a>. It comprises functions for downloading the data from Zenodo, loading and joining of the data as well as minimal examples for load forecasting and pseudo-measurement generation.</p>\n<p>Dataset structure:&nbsp;</p>\n<ol>\n<li><strong>Feeder measurement data</strong>: the measurements for each low-voltage feeder (minute-level resolution) are provided in a seperate file. We zipped 40 files together resulting in five zip files with feeder measurement data. The format parquet can be easily read, for example with pandas or polars in python. (uncompressed roughly 11.1 GB)</li>\n<li><strong>Feeder metadata</strong>: one short CSV file containing the metadata&nbsp;</li>\n<li><strong>Weather data</strong>: one parquet file (hourly resolution) containing the weather data for all 200 low-voltage feeders. The data originates from the ICON-D2 model of the German Meteorological Service (DWD).</li>\n</ol>\n<p>The dataset is currently under review. It will be published soon. We will provide extensive informations about the dataset in a paper format.&nbsp;</p>\n<p>Dataset changelog:&nbsp;</p>\n<ul>\n<li>v1.1: added substation ids in feeder_metadata.csv</li>\n<li>v1.0: intial dataset</li>\n</ul>",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "Treutlein, Manuel",
+        "affiliation": "Karlsruhe Institute of Technology",
+        "orcid": "0009-0006-1071-341X"
+      },
+      {
+        "name": "Bothe, Pascal",
+        "affiliation": "Netze BW GmbH",
+        "orcid": "0000-0003-0262-1102"
+      },
+      {
+        "name": "Schmidt, Marc",
+        "affiliation": "Netze BW GmbH",
+        "orcid": "0000-0002-9127-1708"
+      },
+      {
+        "name": "Hahn, Roman",
+        "affiliation": "Netze BW GmbH",
+        "orcid": "0009-0002-2115-3711"
+      },
+      {
+        "name": "Neumann, Oliver",
+        "affiliation": "Netze BW GmbH",
+        "orcid": "0000-0003-4438-300X"
+      },
+      {
+        "name": "Mikut, Ralf",
+        "affiliation": "Karlsruhe Institute of Technology",
+        "orcid": "0000-0001-9100-5496"
+      },
+      {
+        "name": "Hagenmeyer, Veit",
+        "affiliation": "Karlsruhe Institute of Technology",
+        "orcid": "0000-0002-3572-9083"
+      }
+    ],
+    "keywords": [
+      "energy load data",
+      "low-voltage grid",
+      "energy transition"
+    ],
+    "version": "v1.1",
+    "language": "eng",
+    "resource_type": {
+      "title": "Dataset",
+      "type": "dataset"
+    },
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "relations": {
+      "version": [
+        {
+          "index": 1,
+          "is_last": true,
+          "parent": {
+            "pid_type": "recid",
+            "pid_value": "17831176"
+          }
+        }
+      ]
+    }
+  },
+  "title": "Real-world energy data of 200 feeders from low-voltage grids with metadata in Germany over two years",
+  "links": {
+    "self": "https://zenodo.org/api/records/19550073",
+    "self_html": "https://zenodo.org/records/19550073",
+    "preview_html": "https://zenodo.org/records/19550073?preview=1",
+    "doi": "https://doi.org/10.5281/zenodo.19550073",
+    "self_doi": "https://doi.org/10.5281/zenodo.19550073",
+    "self_doi_html": "https://zenodo.org/doi/10.5281/zenodo.19550073",
+    "reserve_doi": "https://zenodo.org/api/records/19550073/draft/pids/doi",
+    "parent": "https://zenodo.org/api/records/17831176",
+    "parent_html": "https://zenodo.org/records/17831176",
+    "parent_doi": "https://doi.org/10.5281/zenodo.17831176",
+    "parent_doi_html": "https://zenodo.org/doi/10.5281/zenodo.17831176",
+    "self_iiif_manifest": "https://zenodo.org/api/iiif/record:19550073/manifest",
+    "self_iiif_sequence": "https://zenodo.org/api/iiif/record:19550073/sequence/default",
+    "files": "https://zenodo.org/api/records/19550073/files",
+    "media_files": "https://zenodo.org/api/records/19550073/media-files",
+    "latest": "https://zenodo.org/api/records/19550073/versions/latest",
+    "latest_html": "https://zenodo.org/records/19550073/latest",
+    "versions": "https://zenodo.org/api/records/19550073/versions",
+    "draft": "https://zenodo.org/api/records/19550073/draft",
+    "access_links": "https://zenodo.org/api/records/19550073/access/links",
+    "access_grants": "https://zenodo.org/api/records/19550073/access/grants",
+    "access_users": "https://zenodo.org/api/records/19550073/access/users",
+    "access_request": "https://zenodo.org/api/records/19550073/access/request",
+    "access": "https://zenodo.org/api/records/19550073/access",
+    "communities": "https://zenodo.org/api/records/19550073/communities",
+    "communities-suggestions": "https://zenodo.org/api/records/19550073/communities-suggestions",
+    "request_deletion": "https://zenodo.org/api/records/19550073/request-deletion",
+    "file_modification": "https://zenodo.org/api/records/19550073/file-modification",
+    "quota_increase": "https://zenodo.org/api/records/19550073/quota-increase",
+    "requests": "https://zenodo.org/api/records/19550073/requests"
+  },
+  "updated": "2026-09-07T06:06:49.931447+00:00",
+  "recid": "19550073",
+  "revision": 8,
+  "files": [
+    {
+      "id": "12fb666b-08cc-4952-91a1-c904da005ae7",
+      "key": "feeder_measurement_data_121-160.zip",
+      "size": 1697631248,
+      "checksum": "md5:773df953e799e3ce9b84463b001df3f8",
+      "links": {
+        "self": "https://zenodo.org/api/records/19550073/files/feeder_measurement_data_121-160.zip/content"
+      }
+    },
+    {
+      "id": "f2e60790-b5ce-4e67-86da-b6e9db8ed7a9",
+      "key": "feeder_measurement_data_041-080.zip",
+      "size": 1694329072,
+      "checksum": "md5:c9d616dc746943a5f72e4175911170c2",
+      "links": {
+        "self": "https://zenodo.org/api/records/19550073/files/feeder_measurement_data_041-080.zip/content"
+      }
+    },
+    {
+      "id": "aa51e903-95e8-42ad-a276-56f803b37ad1",
+      "key": "feeder_measurement_data_161-200.zip",
+      "size": 1667802546,
+      "checksum": "md5:c237f9a0ccb3cb3ff09bb59caaf529b7",
+      "links": {
+        "self": "https://zenodo.org/api/records/19550073/files/feeder_measurement_data_161-200.zip/content"
+      }
+    },
+    {
+      "id": "da4a71d7-3091-4ecb-be71-1b1f1eec1702",
+      "key": "feeder_metadata.csv",
+      "size": 177870,
+      "checksum": "md5:d93ced868ce0c9600ec8bce6b0df196c",
+      "links": {
+        "self": "https://zenodo.org/api/records/19550073/files/feeder_metadata.csv/content"
+      }
+    },
+    {
+      "id": "117ae75b-a145-4439-a1cc-c8b36812ec8d",
+      "key": "feeder_measurement_data_081-120.zip",
+      "size": 1685824608,
+      "checksum": "md5:6979a158742641310cbe1c480b59f1d2",
+      "links": {
+        "self": "https://zenodo.org/api/records/19550073/files/feeder_measurement_data_081-120.zip/content"
+      }
+    },
+    {
+      "id": "2f548550-fdfe-4849-aa0e-336212403673",
+      "key": "feeder_measurement_data_001-040.zip",
+      "size": 1697455667,
+      "checksum": "md5:9aeb811da458e9137e7318f918b74b30",
+      "links": {
+        "self": "https://zenodo.org/api/records/19550073/files/feeder_measurement_data_001-040.zip/content"
+      }
+    },
+    {
+      "id": "77051b51-9e4f-40aa-8c0f-39192207ba92",
+      "key": "weather_data.parquet",
+      "size": 105578255,
+      "checksum": "md5:6f4263241741e2b59722f024f17bbacf",
+      "links": {
+        "self": "https://zenodo.org/api/records/19550073/files/weather_data.parquet/content"
+      }
+    }
+  ],
+  "swh": {},
+  "owners": [
+    {
+      "id": "1479656"
+    }
+  ],
+  "status": "published",
+  "stats": {
+    "downloads": 18878,
+    "unique_downloads": 4780,
+    "views": 4158,
+    "unique_views": 3702,
+    "version_downloads": 9390,
+    "version_unique_downloads": 2116,
+    "version_unique_views": 1144,
+    "version_views": 1261
+  },
+  "state": "done",
+  "submitted": true
+}

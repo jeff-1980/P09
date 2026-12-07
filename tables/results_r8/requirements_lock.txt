@@ -1,0 +1,11 @@
+python==3.13.18
+numpy==2.4.6
+pandas==2.2.3
+scipy==1.16.3
+scikit-learn==1.6.1
+lightgbm==4.6.0
+pyarrow==23.0.1
+seed==42
+n_estimators_reg==200
+full_24h==True
+calendar_week_clock==Monday_00UTC

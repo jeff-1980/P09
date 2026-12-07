@@ -1,0 +1,8 @@
+version,doi,file,bytes,md5,weather_md5_matches_v10
+v1.1,10.5281/zenodo.19550073,feeder_measurement_data_121-160.zip,1697631248,773df953e799e3ce9b84463b001df3f8,
+v1.1,10.5281/zenodo.19550073,feeder_measurement_data_041-080.zip,1694329072,c9d616dc746943a5f72e4175911170c2,
+v1.1,10.5281/zenodo.19550073,feeder_measurement_data_161-200.zip,1667802546,c237f9a0ccb3cb3ff09bb59caaf529b7,
+v1.1,10.5281/zenodo.19550073,feeder_metadata.csv,177870,d93ced868ce0c9600ec8bce6b0df196c,
+v1.1,10.5281/zenodo.19550073,feeder_measurement_data_081-120.zip,1685824608,6979a158742641310cbe1c480b59f1d2,
+v1.1,10.5281/zenodo.19550073,feeder_measurement_data_001-040.zip,1697455667,9aeb811da458e9137e7318f918b74b30,
+v1.1,10.5281/zenodo.19550073,weather_data.parquet,105578255,6f4263241741e2b59722f024f17bbacf,True

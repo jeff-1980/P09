@@ -1,0 +1,4 @@
+table,item,metric,r10_csv,r11_cold,abs_diff
+r10_summary,S0_PV_HU_Pmin (Own),fleet49_hr_capture,0.2901070663811563,0.2901070663811563,0.0
+r10_summary,S0_PV_HU_List + PV_Add_Scorer,fleet49_hr_capture,0.2945096359743041,0.2945096359743041,0.0
+r10_summary,PV_Add_Pmin_37F (Own),fleet49_hr_capture,0.3034175588865096,0.3034175588865096,0.0

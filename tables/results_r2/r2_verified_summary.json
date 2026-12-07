@@ -1,0 +1,71 @@
+{
+  "results_r2_dir": "D:/audit_data/grid_p09/results_r2",
+  "results_r1_dir": "D:/audit_data/grid_p09/results",
+  "r2_csv_files": [
+    "r2_full24h_ablation.csv",
+    "r2_stage1_physics_params.csv",
+    "r2_paired_delta_rmse.csv",
+    "r2_stress_events_exact_ci.csv",
+    "r2_telemetry_physics_diagnostics.csv",
+    "r2_exp4_did_controlled.csv",
+    "r2_exp4_mastr_latency_sweep.csv",
+    "r2_exp4_paired_diffs.csv"
+  ],
+  "r1_files_verified_count": 12,
+  "verifications": {
+    "a_stress_events_exact_ci": {
+      "rows": 31,
+      "ci_valid_true": 31,
+      "auroc_in_bounds": 31,
+      "auprc_std_in_bounds": 31,
+      "bss_in_bounds": 31,
+      "fpr95_in_bounds": 31,
+      "invalid_auroc_cis": 0
+    },
+    "b_stage1_ridge_vs_ols": {
+      "rows": 10,
+      "max_abs_diff": 1.807e-6,
+      "pv_slope_unscaled_range": [-0.7486, -0.6448],
+      "hp_slope_unscaled_range": [0.0224, 0.0390],
+      "sh_slope_unscaled_range": [0.0055, 0.0072],
+      "hu_slope_unscaled_range": [0.1395, 0.1841]
+    },
+    "c_a3_unscaled_dominance": {
+      "Full200_24h": {
+        "P0": {"A1": 7.21, "A2": 7.10, "A3_Scaled": 8.09, "A3_Unscaled": 7.01, "delta_vs_A1": -0.20, "p_vs_A1": 0.000, "delta_vs_A2": -0.08, "p_vs_A2": 0.008},
+        "P1": {"A1": 9.05, "A2": 8.85, "A3_Scaled": 9.27, "A3_Unscaled": 8.82, "delta_vs_A1": -0.23, "p_vs_A1": 0.020, "delta_vs_A2": -0.03, "p_vs_A2": 0.675},
+        "P2a": {"A1": 11.02, "A2": 10.73, "A3_Scaled": 15.25, "A3_Unscaled": 10.32, "delta_vs_A1": -0.70, "p_vs_A1": 0.135, "delta_vs_A2": -0.41, "p_vs_A2": 0.294},
+        "P2b": {"A1": 10.24, "A2": 10.35, "A3_Scaled": 11.11, "A3_Unscaled": 11.28, "delta_vs_A1": 1.04, "p_vs_A1": 0.015, "delta_vs_A2": 0.93, "p_vs_A2": 0.015},
+        "P3": {"A1": 8.40, "A2": 8.08, "A3_Scaled": 8.64, "A3_Unscaled": 7.91, "delta_vs_A1": -0.49, "p_vs_A1": 0.000, "delta_vs_A2": -0.16, "p_vs_A2": 0.245}
+      },
+      "Res194_24h_ExclZeroHU": {
+        "P0": {"A1": 7.13, "A2": 7.00, "A3_Scaled": 7.60, "A3_Unscaled": 6.95, "delta_vs_A1": -0.18, "p_vs_A1": 0.000, "delta_vs_A2": -0.05, "p_vs_A2": 0.110},
+        "P1": {"A1": 8.78, "A2": 8.75, "A3_Scaled": 9.39, "A3_Unscaled": 8.70, "delta_vs_A1": -0.08, "p_vs_A1": 0.458, "delta_vs_A2": -0.04, "p_vs_A2": 0.648},
+        "P2a": {"A1": 10.77, "A2": 10.53, "A3_Scaled": 9.81, "A3_Unscaled": 9.62, "delta_vs_A1": -1.16, "p_vs_A1": 0.008, "delta_vs_A2": -0.92, "p_vs_A2": 0.023},
+        "P2b": {"A1": 10.42, "A2": 10.30, "A3_Scaled": 11.67, "A3_Unscaled": 11.10, "delta_vs_A1": 0.68, "p_vs_A1": 0.130, "delta_vs_A2": 0.80, "p_vs_A2": 0.010},
+        "P3": {"A1": 8.31, "A2": 8.08, "A3_Scaled": 8.15, "A3_Unscaled": 7.71, "delta_vs_A1": -0.60, "p_vs_A1": 0.001, "delta_vs_A2": -0.37, "p_vs_A2": 0.018}
+      }
+    },
+    "d_p2a_reverse_stress_rescue": {
+      "A1_AsOfDER": {"auroc": 0.522, "auprc_05": 0.074, "bss": -0.131, "fpr95": 1.000, "fa_per_yr_95": 7544.2},
+      "A2_Physics_Interaction": {"auroc": 0.527, "auprc_05": 0.080, "bss": -0.119, "fpr95": 1.000, "fa_per_yr_95": 7544.2},
+      "A2_Balanced_MinChild5": {"auroc": 0.850, "auprc_05": 0.490, "bss": 0.260, "fpr95": 0.199, "fa_per_yr_95": 1503.3},
+      "A3_Derived_Physics": {"auroc": 0.929, "auprc_05": 0.665, "bss": 0.526, "fpr95": 0.104, "fa_per_yr_95": 783.2}
+    },
+    "e_exp4_controlled_did_and_paired": {
+      "did_hi_irr_kW": {
+        "A1_AsOfDER": {"ctrl_delta": 1.92, "frozen_did": 7.64, "updated_did": 2.81},
+        "A2_Physics_Interaction": {"ctrl_delta": 1.77, "frozen_did": 7.68, "updated_did": 2.85},
+        "A3_Scaled": {"ctrl_delta": 2.02, "frozen_did": 7.93, "updated_did": 3.10},
+        "A3_Unscaled": {"ctrl_delta": 1.98, "frozen_did": 8.32, "updated_did": 2.80}
+      },
+      "paired_B2000_kW": {
+        "Registry_Update_Only_A1": {"delta": -4.83, "ci": [-10.47, 0.49], "p": 0.075, "share_pct": 86.02},
+        "Incremental_A3_Unscaled_vs_A1": {"delta": -0.78, "ci": [-1.51, 0.12], "p": 0.091, "share_pct": 13.98},
+        "Incremental_A3_Unscaled_vs_A2": {"delta": -0.27, "ci": [-1.13, 0.48], "p": 0.489},
+        "Incremental_A3_Scaled_vs_A1": {"delta": 0.02, "ci": [-0.81, 0.92], "p": 0.996},
+        "Combined_A3_Unscaled_vs_FrozenA1": {"delta": -5.62, "ci": [-10.60, -0.67], "p": 0.021}
+      }
+    }
+  }
+}
