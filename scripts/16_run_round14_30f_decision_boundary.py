@@ -126,12 +126,13 @@ def lock_hybrid(pv_kw_s, rank_s, K, rho_cap):
     return top_cap + lock_topK(rank_s.drop(index=top_cap), K - K_cap)
 
 
-def simulate_weekly_clock(df_eval, scores_arr, thr_init, alpha_nom=0.005, use_aci=True, gamma_wk=0.07, finite_ceil=True):
+def simulate_weekly_clock(df_eval, scores_arr, thr_init, alpha_nom=0.005, use_aci=True, gamma_wk=0.07, finite_ceil=True, valid_score_mask=None):
     df_s = df_eval[["feeder", "cal_week", "hr_epoch", "true_rev_hr"]].copy()
     df_s["sc"] = scores_arr
+    df_s["valid_sc"] = np.ones(len(df_s), dtype=bool) if valid_score_mask is None else np.asarray(valid_score_mask, dtype=bool)
     df_s["orig_idx"] = np.arange(len(df_s))
     df_s = df_s.sort_values(["feeder", "cal_week", "hr_epoch"]).reset_index(drop=True)
-    f_v, w_v, yt_v, sc_v = df_s["feeder"].values, df_s["cal_week"].values, df_s["true_rev_hr"].values, df_s["sc"].values
+    f_v, w_v, yt_v, sc_v, val_v = df_s["feeder"].values, df_s["cal_week"].values, df_s["true_rev_hr"].values, df_s["sc"].values, df_s["valid_sc"].values
     al_s = np.zeros(len(df_s), dtype=bool)
     fw_chg = (np.diff(f_v) != 0) | (np.diff(w_v) != 0)
     w_brk = np.concatenate(([0], np.flatnonzero(fw_chg) + 1, [len(df_s)]))
@@ -145,16 +146,16 @@ def simulate_weekly_clock(df_eval, scores_arr, thr_init, alpha_nom=0.005, use_ac
         buf_pos = 0
         for wi in range(wa, wb):
             r0, r1 = w_brk[wi], w_brk[wi + 1]
-            sc_w, yt_w = sc_v[r0:r1], yt_v[r0:r1]
+            sc_w, yt_w, val_w = sc_v[r0:r1], yt_v[r0:r1], val_v[r0:r1]
             a_eff = alpha_curr if use_aci else alpha_nom
             if buf_len >= 48:
                 q_lvl = min(1.0, max(0.0, (math.ceil((buf_len + 1) * (1.0 - a_eff)) / buf_len) if finite_ceil else (1.0 - a_eff)))
                 thr = float(np.quantile(buf[:buf_len], q_lvl))
             else:
                 thr = thr_init
-            al_w = sc_w >= thr
+            al_w = val_w & (sc_w >= thr)
             al_s[r0:r1] = al_w
-            nm = yt_w == 0
+            nm = val_w & (yt_w == 0)
             n_neg = int(nm.sum())
             fp_w = int(al_w[nm].sum())
             if use_aci and n_neg > 0:
@@ -677,28 +678,29 @@ def main():
     print(f"[R14] Wrote r14_30f_modpv48_cross_budget.csv ({len(df_mod)} rows)")
 
     # =========================================================================
-    # EXPERIMENT B1: Post-Metering Persistence Baselines (R2-M2)
-    # Same roster (Fixed S0_PV_HU Top-20), same Monday weekly-batch clock!
+    # EXPERIMENT B1: Strict Post-Metering Persistence Baselines (R2-M1 / v25)
+    # ZERO Year-1 target-feeder telemetry! Strictly Year-2 >= 2024-04-01 00:00 UTC.
+    # Cold-start hours lacking a post-metering lag do NOT alert and do NOT enter
+    # the FIFO negative buffer or ACI updates. Evaluated on both standard post-warmup
+    # (cal_week >= 2, 351 d) and strict 4-week post-install (cal_week >= 4, 337 d).
     # =========================================================================
-    # Build causal persistence scores on df_y2_49 using Y1+Y2 observed telemetry for each feeder
-    df_all_49 = df_res194[df_res194["feeder"].isin(hi_pv_base49)][["feeder", "hour_utc", "hr_epoch", "p_min_per_hu"]].copy()
-    df_all_49["obs_rev_score"] = (-df_all_49["p_min_per_hu"]).astype("float32")
-    df_all_49["hod"] = df_all_49["hour_utc"].dt.hour.astype("int8")
-    df_all_49["cal_week_all"] = ((df_all_49["hour_utc"] - Y2_START_UTC).dt.total_seconds() // (7 * 86400)).astype("int32")
+    df_y2_obs = df_y2_49[["feeder", "hour_utc", "hr_epoch", "cal_week", "p_min_per_hu"]].copy()
+    df_y2_obs["obs_rev_score"] = (-df_y2_obs["p_min_per_hu"]).astype("float32")
+    df_y2_obs["hod"] = df_y2_obs["hour_utc"].dt.hour.astype("int8")
 
-    # 1) Persist_Lag168h (exact same hour 1 week ago -> strictly available at Monday 00:00 UTC!)
-    lag168 = df_all_49[["feeder", "hr_epoch", "obs_rev_score"]].copy()
+    # 1) Persist_Lag168h (exact same hour 1 week ago, strictly within Year 2 >= 2024-04-01)
+    lag168 = df_y2_obs[["feeder", "hr_epoch", "obs_rev_score"]].copy()
     lag168["hr_epoch"] = lag168["hr_epoch"] + 168
     lag168 = lag168.rename(columns={"obs_rev_score": "sc_lag168"})
 
-    # 2) Persist_Lag24h_DailyOracle (24h lag -> requires daily telemetry clock, stronger reference)
-    lag24 = df_all_49[["feeder", "hr_epoch", "obs_rev_score"]].copy()
+    # 2) Persist_Lag24h_Daily (24h lag strictly within Year 2 >= 2024-04-01)
+    lag24 = df_y2_obs[["feeder", "hr_epoch", "obs_rev_score"]].copy()
     lag24["hr_epoch"] = lag24["hr_epoch"] + 24
     lag24 = lag24.rename(columns={"obs_rev_score": "sc_lag24"})
 
-    # 3) Persist_Roll4Wk_Hour (mean of same hour-of-day over previous 4 completed calendar weeks w-4..w-1)
-    wk_hod = df_all_49.groupby(["feeder", "cal_week_all", "hod"], as_index=False)["obs_rev_score"].mean()
-    wk_hod = wk_hod.sort_values(["feeder", "hod", "cal_week_all"])
+    # 3) Persist_Roll4Wk_Hour (mean of same hour-of-day over completed post-metering weeks <= w-1, strictly Year 2)
+    wk_hod = df_y2_obs.groupby(["feeder", "cal_week", "hod"], as_index=False)["obs_rev_score"].mean()
+    wk_hod = wk_hod.sort_values(["feeder", "hod", "cal_week"])
     wk_hod["sc_roll4wk"] = (
         wk_hod.groupby(["feeder", "hod"])["obs_rev_score"]
         .transform(lambda s: s.shift(1).rolling(4, min_periods=1).mean())
@@ -708,53 +710,61 @@ def main():
     df_p["hod"] = df_p["hour_utc"].dt.hour.astype("int8")
     df_p = df_p.merge(lag168, on=["feeder", "hr_epoch"], how="left")
     df_p = df_p.merge(lag24, on=["feeder", "hr_epoch"], how="left")
-    df_p = df_p.merge(
-        wk_hod[["feeder", "cal_week_all", "hod", "sc_roll4wk"]].rename(columns={"cal_week_all": "cal_week"}),
-        on=["feeder", "cal_week", "hod"],
-        how="left",
-    )
-    # Fill rare missing lag hours with 0.0 (no reverse flow)
+    df_p = df_p.merge(wk_hod[["feeder", "cal_week", "hod", "sc_roll4wk"]], on=["feeder", "cal_week", "hod"], how="left")
+
+    val_lag168 = df_p["sc_lag168"].notna().values
+    val_lag24 = df_p["sc_lag24"].notna().values
+    val_roll4wk = df_p["sc_roll4wk"].notna().values
     for col in ["sc_lag168", "sc_lag24", "sc_roll4wk"]:
         df_p[col] = df_p[col].fillna(0.0).to_numpy(np.float64)
 
-    # Initial warmup threshold from Y1 Low-PV negative hours (same protocol as models)
+    # Initial warmup threshold from Y1 Low-PV negative hours (same protocol as models; zero target-feeder Y1 data)
     y1_neg_obs = (-df_cal_y1.loc[neg_cal_y1, "p_min_per_hu"]).to_numpy(np.float64)
     thr_init_pers = float(np.quantile(y1_neg_obs, 0.99))
 
     PERS_SPECS = [
-        ("Linear_S0", "Weekly-batch (weather+reg)", SCORES_Y2["S0_PV_HU"], THR_INIT["S0_PV_HU"]),
-        ("PV_Add_30F", "Weekly-batch (weather+reg)", SCORES_Y2["PV_Add_30F"], THR_INIT["PV_Add_30F"]),
-        ("Full_Env_30F", "Weekly-batch (weather+reg)", SCORES_Y2["Full_Env_30F"], THR_INIT["Full_Env_30F"]),
-        ("Persist_Lag168h", "Weekly-batch (post-meter lag-7d)", df_p["sc_lag168"].values, thr_init_pers),
-        ("Persist_Roll4Wk_Hour", "Weekly-batch (post-meter 4wk HoD)", df_p["sc_roll4wk"].values, thr_init_pers),
-        ("Persist_Lag24h_Daily", "Daily-clock oracle (lag-24h)", df_p["sc_lag24"].values, thr_init_pers),
+        ("Linear_S0", "Weekly-batch (weather+reg)", SCORES_Y2["S0_PV_HU"], THR_INIT["S0_PV_HU"], None),
+        ("PV_Add_30F", "Weekly-batch (weather+reg)", SCORES_Y2["PV_Add_30F"], THR_INIT["PV_Add_30F"], None),
+        ("Full_Env_30F", "Weekly-batch (weather+reg)", SCORES_Y2["Full_Env_30F"], THR_INIT["Full_Env_30F"], None),
+        ("Persist_Lag168h", "Weekly-batch (post-meter lag-7d)", df_p["sc_lag168"].values, thr_init_pers, val_lag168),
+        ("Persist_Roll4Wk_Hour", "Weekly-batch (post-meter 4wk HoD)", df_p["sc_roll4wk"].values, thr_init_pers, val_roll4wk),
+        ("Persist_Lag24h_Daily", "Daily-clock oracle (post-meter lag-24h)", df_p["sc_lag24"].values, thr_init_pers, val_lag24),
     ]
 
+    pw4_m = (df_y2_49["cal_week"] >= 4).values
+    df_pw4 = df_y2_49[pw4_m].copy().reset_index(drop=True)
+    total_pos_pw4 = int(df_pw4["true_rev_hr"].sum())
+
     pers_rows = []
-    for reg_nm, a_nom, f_ceil in [("Conservative_0.005_ceil", 0.005, True), ("Nominal_0.010_emp", 0.010, False)]:
-        for sc_nm, clock_desc, sc_arr, ti in PERS_SPECS:
-            al = simulate_weekly_clock(df_y2_49, sc_arr, ti, alpha_nom=a_nom, use_aci=True, finite_ceil=f_ceil)
-            fmet = compute_feeder_metrics(df_pw, al[pw_m], s0_top20, min_hrs_per_day=1)
-            res = summarize_roster(fmet, s0_top20, total_pos_pw, total_pos_full, fdr_pos_full_map, fdr_p99_exp, hi_pv_base49)
-            pers_rows.append({
-                "regime": reg_nm,
-                "roster": "Fixed_S0_PV_HU_Top20",
-                "scorer": sc_nm,
-                "info_clock": clock_desc,
-                "obs_fpr_pct": res["obs_fpr_pct"],
-                "dep_rec_pct": res["dep_rec_pct"],
-                "e2e_cap_pct": res["e2e_cap_pct"],
-                "e2e_hrs": res["e2e_hrs"],
-                "fa_mean_daywt": res["fa_mean_daywt"],
-                "fa_med": res["fa_med"],
-                "fa_p90": res["fa_p90"],
-                "tot_fa_hrs": res["tot_fa_hrs"],
-                "tot_fa_days": res["tot_fa_days"],
-                "tot_valid_days": res["tot_valid_days"],
-            })
+    for win_nm, w_mask, df_w, tot_pos_w in [
+        ("PostWarmup_Wk2plus_351d", pw_m, df_pw, total_pos_pw),
+        ("StrictPost4Wk_Wk4plus_337d", pw4_m, df_pw4, total_pos_pw4),
+    ]:
+        for reg_nm, a_nom, f_ceil in [("Conservative_0.005_ceil", 0.005, True), ("Nominal_0.010_emp", 0.010, False)]:
+            for sc_nm, clock_desc, sc_arr, ti, v_mask in PERS_SPECS:
+                al = simulate_weekly_clock(df_y2_49, sc_arr, ti, alpha_nom=a_nom, use_aci=True, finite_ceil=f_ceil, valid_score_mask=v_mask)
+                fmet = compute_feeder_metrics(df_w, al[w_mask], s0_top20, min_hrs_per_day=1)
+                res = summarize_roster(fmet, s0_top20, tot_pos_w, total_pos_full, fdr_pos_full_map, fdr_p99_exp, hi_pv_base49)
+                pers_rows.append({
+                    "eval_window": win_nm,
+                    "regime": reg_nm,
+                    "roster": "Fixed_S0_PV_HU_Top20",
+                    "scorer": sc_nm,
+                    "info_clock": clock_desc,
+                    "obs_fpr_pct": res["obs_fpr_pct"],
+                    "dep_rec_pct": res["dep_rec_pct"],
+                    "e2e_cap_pct": res["e2e_cap_pct"],
+                    "e2e_hrs": res["e2e_hrs"],
+                    "fa_mean_daywt": res["fa_mean_daywt"],
+                    "fa_med": res["fa_med"],
+                    "fa_p90": res["fa_p90"],
+                    "tot_fa_hrs": res["tot_fa_hrs"],
+                    "tot_fa_days": res["tot_fa_days"],
+                    "tot_valid_days": res["tot_valid_days"],
+                })
     df_pers = pd.DataFrame(pers_rows)
     df_pers.to_csv(OUT_DIR / "r14_30f_persistence_baselines.csv", index=False)
-    print(f"[R14] Wrote r14_30f_persistence_baselines.csv ({len(df_pers)} rows)")
+    print(f"[R14] Wrote r14_30f_persistence_baselines.csv ({len(df_pers)} rows, strict Y2-only post-metering)")
 
     # =========================================================================
     # EXPERIMENT B2: Valid-Day Coverage Threshold Sensitivity (R2-M2)
