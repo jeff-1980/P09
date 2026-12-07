@@ -1,10 +1,10 @@
-# Reproducibility Package — FeederBW v1.1 Multi-Objective Feeder Reverse-Flow Screening (`v25.0`, Primary `30F`)
+# Reproducibility Package — FeederBW v1.1 Multi-Objective Feeder Reverse-Flow Screening (`v26.0`, Primary `30F`)
 
 **Manuscript:** *Quantifying Reverse-Flow Frequency, Extreme-Export, and False-Alarm Trade-Offs Under Fixed Meter Budgets in High-Photovoltaic Low-Voltage Grids*  
 **Target Journal:** *Communications Engineering*  
 **Author:** Yi Wang (College of Engineering, Lishui University; ORCID: 0009-0003-3433-4981)  
 **Date:** December 7, 2026  
-**Frozen Release Tag:** `v25.0` (`https://github.com/jeff-1980/P09/releases/tag/v25.0`)
+**Frozen Release Tag:** `v26.0` (`https://github.com/jeff-1980/P09/releases/tag/v26.0`)
 
 ---
 
@@ -15,14 +15,14 @@ We explicitly distinguish what was verified in this release (**Level A** and **L
 ### Single-Command Cold Verification (Recommended — ~15 seconds)
 Run the bundled end-to-end verifier to check all 53 CSV provenance paths, zero hardcoded paths, AST syntax on all 15 notebooks, SHA-256 parity on all 10 LaTeX table fragments (including programmatically recomputed Table S13 Holm–Bonferroni P-values, Table 4 strict post-metering persistence, Table S15 non-monotonic budget trade-offs, and Table S16) and 5 600-DPI PNGs in an isolated temporary directory, and primary `30F` + Round-14 integrity:
 ```bash
-python scripts/verify_all_v25.py
+python scripts/verify_all_v26.py
 ```
 
 ### Level A — Locally Verified Clean-Directory CSV-to-Artifact Parity (~10 seconds)
 Verified in an empty output directory to reproduce byte-exact SHA-256 hashes on all 10 LaTeX table fragments (**Tables 3, 4, S2, S8, S11A/B, S12, S13, S15, S16**) and all 5 600 DPI PNG figures (PDFs are pixel-identical; PDF metadata timestamps vary by build time), with Fig. 3b reading from `tables/results_r14/` and Fig. 4e reading strictly from `tables/results_r13/r13_30f_four_cell_matrix.csv`:
 
 ```bash
-python scripts/14_generate_verified_tables_v15.py
+python scripts/14_generate_verified_tables_v16.py
 python scripts/15_generate_figures_v25.py
 ```
 
@@ -49,7 +49,7 @@ python scripts/01_run_upstream_notebooks.py --data-dir ./p09_local_work --scope 
 
 ## Complete Figure-by-Figure and Table-by-Table Provenance Matrix (100% Path-Verified)
 
-Every CSV path listed below is verified to exist under `tables/` and matches the exact inputs of `scripts/15_generate_figures_v25.py`, `scripts/14_generate_verified_tables_v15.py`, `manuscript/main_v25.tex`, and `manuscript/Supplementary_Information_v25.tex`.
+Every CSV path listed below is verified to exist under `tables/` and matches the exact inputs of `scripts/15_generate_figures_v25.py`, `scripts/14_generate_verified_tables_v16.py`, `manuscript/main_v26.tex`, and `manuscript/Supplementary_Information_v26.tex`.
 
 | Manuscript Item | Feature Scope | Verified Source CSV(s) under `tables/` | Generating Notebook(s) | Downstream Script |
 |---|---|---|---|---|

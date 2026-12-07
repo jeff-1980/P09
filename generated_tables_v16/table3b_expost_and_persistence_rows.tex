@@ -1,0 +1,21 @@
+\multirow{6}{*}{\shortstack[l]{Forward Conservative\\($\alpha_{\text{nom}}=0.005$+ceil)}} & \texttt{Linear\_S0} & Weather+reg.; weekly ACI & 0.600\% & 50.2\% & 29.01\% & 10.95 & 18.94 & 209 \\
+ & \texttt{PV\_Add\_30F} & Weather+reg.; weekly ACI & 0.575\% & 51.2\% & 29.56\% & 8.33 & 16.10 & 159 \\
+ & \texttt{Full\_Env\_30F} & Weather+reg.; weekly ACI & 0.566\% & 51.0\% & 29.44\% & 7.86 & 11.75 & 150 \\
+ & \texttt{Persist\_Lag168h} & 7-d lag telemetry; weekly ACI & 0.746\% & 10.3\% & 5.96\% & 14.30 & 21.01 & 273 \\
+ & \texttt{Persist\_Roll4Wk\_Hour} & Last 4 obs.\ wks HoD; weekly ACI & 1.663\% & 15.0\% & 8.65\% & 32.63 & 53.49 & 623 \\
+ & \texttt{Persist\_Lag24h\_Daily} & 24-h lag telemetry; weekly ACI & 0.566\% & 8.3\% & 4.81\% & 12.99 & 19.77 & 248 \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{Forward Nominal Replay\\($\alpha_{\text{nom}}=1.0\%$)}} & \texttt{Linear\_S0} & Weather+reg.; weekly ACI & 1.089\% & 61.4\% & 35.44\% & 16.08 & 28.42 & 307 \\
+ & \texttt{PV\_Add\_30F} & Weather+reg.; weekly ACI & 1.096\% & 62.7\% & 36.22\% & 14.04 & 20.43 & 268 \\
+ & \texttt{Full\_Env\_30F} & Weather+reg.; weekly ACI & 1.118\% & 63.0\% & 36.35\% & 13.46 & 18.45 & 257 \\
+ & \texttt{Persist\_Lag168h} & 7-d lag telemetry; weekly ACI & 1.269\% & 17.5\% & 10.10\% & 22.89 & 34.42 & 437 \\
+ & \texttt{Persist\_Roll4Wk\_Hour} & Last 4 obs.\ wks HoD; weekly ACI & 1.838\% & 20.1\% & 11.60\% & 33.52 & 53.66 & 640 \\
+ & \texttt{Persist\_Lag24h\_Daily} & 24-h lag telemetry; weekly ACI & 1.057\% & 15.8\% & 9.14\% & 21.79 & 32.71 & 416 \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{Ex-Post Matched FPR\\(0.600\%, 794 pooled h)}} & \texttt{S0\_PV\_HU} & Static pooled Y2 quantile & 0.600\% & --- & 22.22\% & 2.78 & 8.84 & 53 \\
+ & \texttt{PV\_Add\_30F} & Static pooled Y2 quantile & 0.600\% & --- & 25.50\% & 2.99 & 2.91 & 57 \\
+ & \texttt{Full\_Env\_30F} & Static pooled Y2 quantile & 0.600\% & --- & 26.18\% & 2.99 & 2.91 & 57 \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{Ex-Post Matched FPR\\(1.000\%, 1,323 pooled h)}} & \texttt{S0\_PV\_HU} & Static pooled Y2 quantile & 1.000\% & --- & 29.62\% & 4.30 & 11.85 & 82 \\
+ & \texttt{PV\_Add\_30F} & Static pooled Y2 quantile & 1.000\% & --- & 32.47\% & 4.03 & 3.85 & 77 \\
+ & \texttt{Full\_Env\_30F} & Static pooled Y2 quantile & 1.000\% & --- & 32.57\% & 4.19 & 4.78 & 80 \\
