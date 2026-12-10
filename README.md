@@ -1,10 +1,10 @@
-# Reproducibility Package — FeederBW v1.1 Multi-Objective Feeder Reverse-Flow Screening (`v29.0`, Primary `30F`)
+# Reproducibility Package — FeederBW v1.1 Multi-Objective Feeder Reverse-Flow Screening (`v30.0`, Primary `30F`)
 
 **Manuscript:** *Quantifying Reverse-Flow Frequency, Extreme-Export, and False-Alarm Trade-Offs Under Fixed Meter Budgets in High-Photovoltaic Low-Voltage Grids*  
 **Target Journal:** *Communications Engineering*  
 **Author:** Yi Wang (College of Engineering, Lishui University; ORCID: 0009-0003-3433-4981)  
 **Date:** December 10, 2026  
-**Frozen Release Tag:** `v29.0` (`https://github.com/jeff-1980/P09/releases/tag/v29.0`)
+**Frozen Release Tag:** `v30.0` (`https://github.com/jeff-1980/P09/releases/tag/v30.0`)
 
 ---
 
@@ -15,7 +15,7 @@ We explicitly distinguish what was verified in this release (**Level A CSV-to-ar
 ### Single-Command Cold Verification (Recommended — ~15 seconds)
 Run the bundled end-to-end verifier to check all 53 CSV provenance paths, zero hardcoded paths, AST syntax on all 15 notebooks, Level-A SHA-256 parity on all 11 LaTeX table fragments (including programmatically recomputed Table S13 Holm–Bonferroni P-values, Main Table 3 strict post-metering persistence, split Tables S15A–S15B including 75% capacity reservation, and Table S16) and 5 600-DPI PNGs (`matplotlib==3.11.2`, sans-serif font stack `Arial`/`Helvetica`/`DejaVu Sans`) in an isolated temporary directory, and primary `30F` + Round-14 CSV integrity (this script verifies CSV-to-artifact reconstruction and does not re-execute Round-14 from `panel_joined.parquet` or rebuild the panel from raw Zenodo archives):
 ```bash
-python scripts/verify_all_v29.py
+python scripts/verify_all_v30.py
 ```
 
 ### Level A — Locally Verified Clean-Directory CSV-to-Artifact Parity (~10 seconds)
@@ -49,7 +49,7 @@ python scripts/01_run_upstream_notebooks.py --data-dir ./p09_local_work --scope 
 
 ## Complete Figure-by-Figure and Table-by-Table Provenance Matrix (100% Path-Verified)
 
-Every CSV path listed below is verified to exist under `tables/` and matches the exact inputs of `scripts/15_generate_figures_v25.py`, `scripts/14_generate_verified_tables_v18.py`, `main_v29.tex`, and `Supplementary_Information_v29.tex`.
+Every CSV path listed below is verified to exist under `tables/` and matches the exact inputs of `scripts/15_generate_figures_v25.py`, `scripts/14_generate_verified_tables_v18.py`, `main_v30.tex`, and `Supplementary_Information_v30.tex`.
 
 | Manuscript Item | Feature Scope | Verified Source CSV(s) under `tables/` | Generating Notebook(s) | Downstream Script |
 |---|---|---|---|---|
