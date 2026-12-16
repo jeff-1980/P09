@@ -1,0 +1,22 @@
+Valid daylight climatology ($\mathrm{HoD}\times\mathrm{Mo}$) & 0.951 & 0.800 & 17.4 & 2.194 & 0 & 12.03 & 71.71 & 116.3 & 1369 \\
+Post-meter 7-d lag persistence & 0.915 & 0.770 & 21.3 & 0.746 & 0 & 5.96 & 14.30 & 21.0 & 273 \\
+Post-meter 4-wk HoD persistence & 0.957 & 0.838 & 24.7 & 1.663 & 21 & 8.65 & 32.63 & 53.5 & 623 \\
+Post-meter 24-h lag persistence & 0.933 & 0.804 & 23.3 & 0.566 & 0 & 4.81 & 12.99 & 19.8 & 248 \\
+Astronomical clear-sky 24-h persistence (0 NWP) & 0.933 & 0.804 & 23.2 & 0.563 & 0 & 4.77 & 13.04 & 19.8 & 249 \\
+NWP irradiance-scaled 24-h persistence & 0.947 & 0.879 & 45.7 & 0.463 & 0 & 17.33 & 7.12 & 10.6 & 136 \\
+Post-meter 1-h lag (comm. upper bound) & 0.971 & 0.908 & 47.2 & 0.441 & 0 & 16.44 & 3.04 & 9.5 & 58 \\
+Causal feeder-local OLS regression (post-meter) & 0.978 & 0.924 & 54.6 & 0.585 & 0 & 28.81 & 10.74 & 17.8 & 205 \\
+Bilinear envelope ($\mathrm{S_0}$) & 0.973 & 0.897 & 38.4 & 0.600 & 0 & 29.01 & 10.95 & 18.9 & 209 \\
+PV + housing residual tree (30F) & 0.958 & 0.891 & 44.0 & 0.575 & 4 & 29.55 & 8.38 & 16.1 & 160 \\
+Full-envelope residual tree (30F) & 0.956 & 0.889 & 45.3 & 0.566 & 16 & 29.44 & 7.86 & 11.8 & 150 \\
+\midrule
+\multicolumn{10}{l}{\textit{Ex-post oracle static-threshold FPR matching (no weekly feedback): Pooled vs.\ Per-feeder (Fixed $S_0$ Top-20)}} \\
+Pooled static 0.60\% FPR: $\mathrm{S_0}$ & --- & --- & --- & 0.600 & 0 & 22.21 & 2.78 & 8.8 & 53 \\
+Pooled static 0.60\% FPR: PV+HU 30F & --- & --- & --- & 0.600 & 0 & 25.44 & 2.99 & 2.9 & 57 \\
+Pooled static 0.60\% FPR: Full-env 30F & --- & --- & --- & 0.600 & 0 & 26.18 & 2.99 & 2.9 & 57 \\
+Pooled static 1.00\% FPR: $\mathrm{S_0}$ & --- & --- & --- & 1.000 & 0 & 29.62 & 4.30 & 11.9 & 82 \\
+Pooled static 1.00\% FPR: PV+HU 30F & --- & --- & --- & 1.000 & 0 & 32.51 & 4.03 & 3.8 & 77 \\
+Pooled static 1.00\% FPR: Full-env 30F & --- & --- & --- & 1.000 & 0 & 32.58 & 4.19 & 4.8 & 80 \\
+Per-feeder static 0.60\% FPR: $\mathrm{S_0}$ & --- & --- & --- & 0.599 & 0 & 35.32 & 2.57 & 6.3 & 49 \\
+Per-feeder static 0.60\% FPR: PV+HU 30F & --- & --- & --- & 0.599 & 0 & 36.17 & 1.62 & 4.3 & 31 \\
+Per-feeder static 0.60\% FPR: Full-env 30F & --- & --- & --- & 0.599 & 0 & 35.90 & 1.52 & 3.3 & 29 \\

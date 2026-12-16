@@ -1,0 +1,5 @@
+Bilinear solar interaction closes 95% of additive linear-to-tree error gap
+PV-density rules match tree meter placement within 1 percentage point
+Cross-validated composite ranking dominates capacity across 8 to 24 meters
+Prospective conformal weekly screening beats clear-sky persistence under drift
+Stale PV capacity registries dominate tree errors after capacity upgrades

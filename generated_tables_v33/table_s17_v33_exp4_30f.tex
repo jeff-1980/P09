@@ -1,0 +1,46 @@
+Stale\_0d & 0.0\% (0/21) & 22.63 & 14.08 & 13.65 & 13.13 & 13.55 \\
+Stale\_30d & 8.7\% (18/21) & 22.70 & 14.21 & 13.75 & 13.32 & 13.75 \\
+Stale\_60d & 15.6\% (20/21) & 22.76 & 14.30 & 13.85 & 13.50 & 13.92 \\
+Stale\_90d & 22.1\% (21/21) & 22.84 & 14.47 & 14.02 & 13.70 & 14.13 \\
+Stale\_180d & 36.8\% (21/21) & 23.00 & 15.13 & 14.79 & 14.52 & 14.90 \\
+Stale\_365d & 83.6\% (21/21) & 23.51 & 16.76 & 16.54 & 16.70 & 17.01 \\
+Frozen\_All & 100.0\% (21/21) & 23.83 & 17.38 & 17.33 & 17.93 & 18.23 \\
+PV\_noise\_-15pct & 0.0\% (0/21) & 23.30 & 14.12 & 13.31 & 13.81 & 14.26 \\
+PV\_noise\_+15pct & 0.0\% (0/21) & 21.98 & 15.91 & 15.45 & 14.45 & 14.69 \\
+\midrule
+\multicolumn{7}{l}{\textit{Holm-adjusted paired contrasts (7 primary contrasts) \& Shapley ($B=10,000$, 21 substations)}} \\
+\multicolumn{2}{l}{C1\_Registry\_Updated\_vs\_Frozen\_PV\_Add\_30F} & 13.13 vs 17.93 & $-$4.79 & [-8.60, -0.05] & raw 0.047 & Holm 0.283 \\
+\multicolumn{2}{l}{C2\_Registry\_Updated\_vs\_Frozen\_Full\_Env\_30F} & 13.55 vs 18.23 & $-$4.68 & [-8.59, 0.17] & raw 0.057 & Holm 0.285 \\
+\multicolumn{2}{l}{C3\_Model\_PV\_Add\_30F\_vs\_Direct\_30F\_Updated} & 13.13 vs 13.65 & $-$0.52 & [-1.99, 0.99] & raw 0.570 & Holm 1.000 \\
+\multicolumn{2}{l}{C4\_Model\_Full\_Env\_30F\_vs\_Direct\_30F\_Updated} & 13.55 vs 13.65 & $-$0.10 & [-1.50, 1.15] & raw 0.962 & Holm 1.000 \\
+\multicolumn{2}{l}{C5\_Model\_PV\_Add\_30F\_vs\_S0\_PV\_HU\_Updated} & 13.13 vs 14.08 & $-$0.95 & [-2.47, 0.53] & raw 0.220 & Holm 0.880 \\
+\multicolumn{2}{l}{C6\_Bilinear\_S0\_vs\_Additive\_LR\_24F\_Updated} & 14.08 vs 22.63 & $-$8.55 & [-16.02, -0.38] & raw 0.036 & Holm 0.252 \\
+\multicolumn{2}{l}{C7\_Additive\_LR\_24F\_vs\_Plain\_LR\_Updated} & 22.63 vs 21.91 & +0.72 & [-2.33, 3.14] & raw 0.724 & Holm 1.000 \\
+\multicolumn{2}{l}{Shapley\_Direct\_30F\_to\_PV\_Add\_30F\_\_Total\_Combined} & 13.13 vs 17.33 & $-$4.19 & [-7.97, 0.18] & raw 0.062 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_Direct\_30F\_to\_PV\_Add\_30F\_\_Shapley\_Registry} & 13.13 vs 17.33 & $-$4.24 & [-8.22, 0.33] & raw 0.073 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_Direct\_30F\_to\_PV\_Add\_30F\_\_Shapley\_Model} & 13.13 vs 17.33 & +0.04 & [-1.30, 1.52] & raw 0.951 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_Direct\_30F\_to\_PV\_Add\_30F\_\_Interaction\_Term} & 13.13 vs 17.33 & $-$1.12 & [-2.24, 0.15] & raw 0.095 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_Direct\_30F\_to\_PV\_Add\_30F\_\_Diff\_Reg\_Minus\_Mod} & 13.13 vs 17.33 & $-$4.28 & [-8.90, 0.93] & raw 0.110 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_Direct\_30F\_to\_Full\_Env\_30F\_\_Total\_Combined} & 13.55 vs 17.33 & $-$3.78 & [-7.94, 0.92] & raw 0.122 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_Direct\_30F\_to\_Full\_Env\_30F\_\_Shapley\_Registry} & 13.55 vs 17.33 & $-$4.18 & [-8.22, 0.44] & raw 0.078 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_Direct\_30F\_to\_Full\_Env\_30F\_\_Shapley\_Model} & 13.55 vs 17.33 & +0.40 & [-0.67, 1.73] & raw 0.531 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_Direct\_30F\_to\_Full\_Env\_30F\_\_Interaction\_Term} & 13.55 vs 17.33 & $-$1.00 & [-2.44, 0.49] & raw 0.207 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_Direct\_30F\_to\_Full\_Env\_30F\_\_Diff\_Reg\_Minus\_Mod} & 13.55 vs 17.33 & $-$4.58 & [-8.81, 0.28] & raw 0.066 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_Additive\_LR\_24F\_to\_Full\_Env\_30F\_\_Total\_Combined} & 13.55 vs 23.83 & $-$10.28 & [-17.52, -2.30] & raw 0.006 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_Additive\_LR\_24F\_to\_Full\_Env\_30F\_\_Shapley\_Registry} & 13.55 vs 23.83 & $-$2.94 & [-5.06, -0.30] & raw 0.031 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_Additive\_LR\_24F\_to\_Full\_Env\_30F\_\_Shapley\_Model} & 13.55 vs 23.83 & $-$7.34 & [-13.85, -1.41] & raw 0.004 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_Additive\_LR\_24F\_to\_Full\_Env\_30F\_\_Interaction\_Term} & 13.55 vs 23.83 & $-$3.48 & [-7.11, 0.94] & raw 0.124 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_Additive\_LR\_24F\_to\_Full\_Env\_30F\_\_Diff\_Reg\_Minus\_Mod} & 13.55 vs 23.83 & +4.40 & [-0.85, 10.57] & raw 0.193 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_S0\_PV\_HU\_to\_Full\_Env\_30F\_\_Total\_Combined} & 13.55 vs 17.38 & $-$3.83 & [-7.68, 0.09] & raw 0.057 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_S0\_PV\_HU\_to\_Full\_Env\_30F\_\_Shapley\_Registry} & 13.55 vs 17.38 & $-$3.99 & [-7.86, 0.53] & raw 0.086 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_S0\_PV\_HU\_to\_Full\_Env\_30F\_\_Shapley\_Model} & 13.55 vs 17.38 & +0.16 & [-1.35, 1.52] & raw 0.872 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_S0\_PV\_HU\_to\_Full\_Env\_30F\_\_Interaction\_Term} & 13.55 vs 17.38 & $-$1.37 & [-2.43, -0.14] & raw 0.032 & Holm --- \\
+\multicolumn{2}{l}{Shapley\_S0\_PV\_HU\_to\_Full\_Env\_30F\_\_Diff\_Reg\_Minus\_Mod} & 13.55 vs 17.38 & $-$4.15 & [-8.49, 1.34] & raw 0.139 & Holm --- \\
+\midrule
+\multicolumn{7}{l}{\textit{Pre-step 30-d placebo DiD ($[-60,-30)$ vs.\ $[-30,0)$ d vs.\ 51 PV-invariant control feeders)}} \\
+\multicolumn{2}{l}{Placebo DiD: Plain\_LR} & +2.25 vs +1.11 & +1.14 & [-2.90, 6.27] & 0.770 & --- \\
+\multicolumn{2}{l}{Placebo DiD: Additive\_LR\_24F} & +3.42 vs +0.99 & +2.42 & [-2.73, 8.06] & 0.639 & --- \\
+\multicolumn{2}{l}{Placebo DiD: S0\_PV\_HU} & -0.54 vs +0.58 & $-$1.12 & [-2.80, 0.32] & 0.128 & --- \\
+\multicolumn{2}{l}{Placebo DiD: Direct\_30F} & +0.37 vs -0.25 & +0.62 & [-0.46, 1.57] & 0.252 & --- \\
+\multicolumn{2}{l}{Placebo DiD: PV\_Add\_30F} & +0.48 vs -0.22 & +0.70 & [-0.55, 1.68] & 0.255 & --- \\
+\multicolumn{2}{l}{Placebo DiD: Full\_Env\_30F} & +0.45 vs -0.25 & +0.70 & [-0.53, 1.74] & 0.252 & --- \\

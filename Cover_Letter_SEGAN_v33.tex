@@ -1,0 +1,42 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{parskip}
+\usepackage{hyperref}
+
+\begin{document}
+
+\noindent\textbf{Yi Wang}\\
+College of Engineering, Lishui University\\
+1 Xueyuan Road, Lishui, Zhejiang 323000, China\\
+E-mail: jefflsxy@lsu.edu.cn \quad ORCID: 0009-0003-3433-4981\\
+
+\vspace{0.8em}
+\noindent December 16, 2026\\
+
+\noindent Editorial Office\\
+\textit{Sustainable Energy, Grids and Networks} (Elsevier)\\
+
+\vspace{0.8em}
+\noindent\textbf{Dear Editor-in-Chief and Editorial Board,}
+
+\vspace{0.6em}
+Please consider the manuscript entitled \textit{``Feeder-to-feeder smart-meter transfer exposes a static-vs-dynamic monitoring decoupling in low-voltage photovoltaic grids''} for publication in \textit{Sustainable Energy, Grids and Networks} as an original Research Paper.
+
+Low-voltage (LV) distribution system operators routinely prioritize smart-meter rollouts toward feeders with large installed rooftop photovoltaic (PV) capacity, yet meter-allocation rules and post-installation operational reverse-flow alert pipelines are rarely evaluated together end-to-end under genuine spatial and temporal transfer. Using 3.31 million hourly substation-and-feeder observations across 200 German LV feeders (121 substations; 194 residential-mixed feeders and 6 zero-housing commercial feeders) over April 2023--March 2025, this work pairs strict substation-disjoint transfer with deterministic tree residuals and weekly Adaptive Conformal Inference (ACI) threshold feedback to uncover and resolve three coupled engineering bottlenecks:
+
+\begin{enumerate}
+  \item \textbf{Physical mechanism vs.\ brute-force features:} A 24-feature additive linear baseline achieves virtually the same unseen-substation error as a 3-feature linear baseline (19.67 vs.\ 19.90 kW), showing that missing weather, calendar, or storage covariates do not explain poor linear transfer. Instead, introducing the single bilinear PV--irradiance interaction term ($C_{\mathrm{PV}}\cdot I_{\mathrm{GHI}}$) accounts for 95.2\% of the reduction to tree-residual models (19.67 $\rightarrow$ 11.38 $\rightarrow$ 10.96 kW), separating gross solar drive from residual load/weather shaping.
+  \item \textbf{Static-vs-dynamic monitoring decoupling:} At $K=20$ meters across the high-PV evaluation cohort ($N=49$), frequency-rate feeder selection misses high-capacity feeders that govern worst-case unmonitored peak export (78.9 vs.\ 67.8 kW for installed PV capacity ranking), whereas installed-capacity ranking misses residential export frequency (22.2\% vs.\ 29.0\% end-to-end capture). Pre-locking a severity-weighted static composite score on Year-1 cross-validation achieves 82.4\%--94.2\% three-metric weak dominance over capacity ranking across budgets $K=8$--$24$ (tapered to 56.4\% at $K=28$), whereas operational Stage-2 monitoring requires weekly telemetry feedback and physical tree residuals to cut false-alarm days from 209 to 150--160 while controlling pooled false-positive rates at 0.57\%--0.60\% (versus 12.0\%--26.2\% for a valid-daylight climatology and 24-h persistence baselines, and 205 false-alarm days for feeder-local causal online regression).
+  \item \textbf{Registry freshness dominance after PV upgrades:} Across 23 feeders undergoing $\ge 15$\,kW PV additions, stale DER capacity registries dominate prediction error degradation (a $-4.79$\,kW RMSE improvement upon registry update from $17.93$ to $13.13$\,kW on the PV-guided residual tree, unadjusted $P = 0.047$, Holm-adjusted $P = 0.283$; Shapley registry attribution $-4.24$\,kW vs.\ $+0.04$\,kW residual-tree architecture), while direct Stage-1 audits verify cross-endpoint behavior on high feeder current, apparent power, and MV/LV substation aggregation.
+\end{enumerate}
+
+The revised codebase, deterministic verification scripts, and pre-registered summary tables accompany this submission, derived exclusively from the public FeederBW Zenodo dataset without human or animal subjects. This manuscript has not been published previously and is not under consideration elsewhere. I declare no competing financial or personal interests. Thank you for your time and consideration.
+
+\vspace{1.0em}
+\noindent Sincerely,\\
+\textbf{Yi Wang}
+
+\end{document}

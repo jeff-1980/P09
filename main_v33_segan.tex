@@ -1,0 +1,367 @@
+\documentclass[preprint,11pt,a4paper]{elsarticle}
+
+\usepackage[margin=2.1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{pdflscape}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{caption}
+\usepackage{placeins}
+
+\biboptions{numbers,sort&compress}
+\captionsetup[figure]{font=small,labelfont=bf,labelsep=period,name={Fig.}}
+\captionsetup[table]{font=small,labelfont=bf,labelsep=period,name={Table}}
+\IfFileExists{generated_tables_v33/v33_scalars.tex}{\input{generated_tables_v33/v33_scalars}}{}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.88}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.72}
+\emergencystretch=2.0em
+
+\journal{Sustainable Energy, Grids and Networks}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Quantifying Reverse-Flow Frequency, Feeder-Head Export, and False-Alarm Trade-Offs Under Fixed Meter Budgets in High-Photovoltaic Low-Voltage Grids}
+
+\author[1]{Yi Wang\corref{cor1}}
+\ead{jefflsxy@lsu.edu.cn}
+\cortext[cor1]{Corresponding author. ORCID: \href{https://orcid.org/0009-0003-3433-4981}{0009-0003-3433-4981}.}
+
+\affiliation[1]{organization={College of Engineering, Lishui University},
+                city={Lishui},
+                postcode={323000},
+                state={Zhejiang},
+                country={China}}
+
+\begin{abstract}
+Distribution system operators managing rooftop photovoltaic (PV) growth must prioritise staged feeder-head metering under fixed budgets and configure operational alerts after installation. We conduct a deterministic leave-substation-out audit across 200 German low-voltage feeders (121 substations, two years; 194 residential circuits), decoupling meter-free Stage-1 placement from prospective Stage-2 weekly telemetry upload and Adaptive Conformal Inference (ACI) screening, and validating findings across high-PV extrapolation, overlapping-support five-fold cross-validation, and swapped-year confirmation. On continuous unseen-substation error, expanding an additive linear baseline from 3 to 24 features leaves error nearly unchanged (\vPlainLRRmse\ vs.\ \vAddTwoFourRmse\,kW), whereas adding a single bilinear PV--irradiance term ($C_{\mathrm{PV}}\cdot I_{\mathrm{GHI}}$) captures \vRecFromAddPct\% of the reduction to residual gradient-boosted trees (\vPvaRmse\,kW). Under a fixed Stage-2 scorer, simple PV-density and bilinear rules match residual trees within $<1$ percentage point (pp) under extrapolation and $0.1$\,pp in-support, despite trees winning on in-support error. Across 8--24 meters, a severity-weighted composite score pre-locked on Year-1 cross-validation weakly Pareto-dominates installed-PV ranking in \vTZeroDomMin--\vTZeroDomMax\% of substation bootstrap draws, before tapering to \vTZeroDomKTwoEight\% at $K=28$ and reversing on a disjoint Moderate-PV subgroup. In prospective weekly screening using 1--3\,h numerical weather forecasts (stress-tested under 15--25\% GHI noise), weather-conditioned models maintain 0.57--0.60\% pooled false-positive rates while outpacing valid daylight climatology, astronomical clear-sky persistence, irradiance-scaled persistence, and causal feeder-local OLS regression, although false-alarm tail reductions vary between weather years and degrade without up-to-date PV capacity registries.
+\end{abstract}
+
+\begin{keyword}
+Low-voltage distribution networks \sep Rooftop photovoltaic reverse power flow \sep Fixed-budget meter placement \sep Leave-substation-out validation \sep Adaptive conformal inference \sep Operational false-alarm burden
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:intro}
+
+Rapid rooftop photovoltaic (PV) adoption and residential electrification are transforming low-voltage (LV) distribution feeders into bidirectional circuits subject to recurring midday reverse active-power flows \cite{tonkoski2012pv,navarro2016probabilistic,mulenga2020hosting,edmunds2021hosting,majeed2023reverse,umoh2023hosting,mousa2024hosting}. Because permanent instrumentation remains sparse across European secondary substations despite ongoing smart-meter rollouts \cite{wang2019smartmeter,haben2021review,treutlein2026feederbw}, distribution system operators (DSOs) must prioritise staged feeder-head deployments under capped meter budgets and process periodic telemetry uploads to screen reverse-flow stress.
+
+Existing distribution-observability research addresses three largely separate tasks. First, optimal meter-placement methods optimize distribution system state estimation (DSSE) observability via Chebyshev error bounds \cite{singh2009placement}, Fisher-information D-optimal design \cite{xygkis2018fisher}, and greedy DistFlow selection \cite{paruta2021greedy}, alongside semidefinite observability analysis \cite{bhela2018observability}, weighted least-squares DSSE sensitivity \cite{nainar2020smart}, intra-feeder smart-meter deployment audits \cite{zufferey2021impact,pau2024meter}, and DSSE meter-placement surveys \cite{zeraati2022meter}. Crucially, intra-feeder bus placement for nodal voltage reconstruction differs fundamentally from inter-feeder fleet triage under capped feeder-head budgets.
+
+Second, hosting-capacity frameworks quantify static PV limits using dynamic simulations \cite{jain2020dynamic}, chance-constrained polynomial chaos \cite{koirala2024chance}, and machine-learning surrogates on LV networks \cite{qammar2024mlhc} and IEEE 33/69-bus medium-voltage feeders \cite{su2025pvhosting}. Third, topology-free pseudo-measurement methods use neural networks \cite{manitsas2012pseudo}, template clustering \cite{li2015templates}, probabilistic forecasting \cite{hong2016probabilistic}, short-term LV forecasting \cite{haben2019stlf}, and DSO asset-registry regression \cite{treutlein2025pseudo}. Notably, Treutlein et al.~\cite{treutlein2025pseudo} evaluated 2,323 German LV feeders and found that XGBoost ($6.19\pm0.22$\,kW mean RMSE) and multilayer perceptrons ($6.33\pm0.26$\,kW) outperformed plain elastic-net linear regression ($7.85\pm0.49$\,kW). Yet topology-free pseudo-measurements have rarely been audited jointly across feeder-head meter allocation, unmonitored extreme export, and operational alert burden.
+
+Four operational and statistical constraints govern this end-to-end translation. First, co-located LV feeders share substations, local irradiance, and housing stock, so feeder-level validation leaks spatial structure \cite{roberts2017cv,kapoor2023leakage}, while gradient-boosted decision trees (GBDTs) \cite{ke2017lightgbm} struggle when test PV densities exceed training support \cite{meyer2021aoa}. Second, three-phase feeder-head active power cannot directly resolve single-phase inverter current unbalance \cite{ieee1459,lago2023unbalance}, VDE-AR-N~4105 reactive power control \cite{vde4105}, or EN~50160 end-of-feeder voltage limits \cite{en50160}.
+
+Third, staged monitoring divides cleanly into \emph{Stage~1 (meter-free prioritisation)}, where a DSO on cutoff date $T_0$ selects $K$ circuits using static asset snapshots ($\le T_0$) and prior-year weather, and \emph{Stage~2 (prospective operational screening)}, where automated weekly telemetry uploads calibrate non-exchangeable rolling thresholds via Adaptive Conformal Inference (ACI) \cite{tibshirani2019conformal,gibbs2021adaptive,zaffran2022agaci,bates2023outliers,feldman2023risk,angelopoulos2023conformal,barber2023beyond,angelopoulos2023pid}. Here, archived 1--3\,h numerical weather prediction (NWP) runs provide a near-nowcast upper bound that we explicitly degrade with 15--25\% day-ahead irradiance noise. Fourth, behind-the-meter PV additions reach DSO registries with reporting delays, directly perturbing physics-informed linear terms \cite{karniadakis2021piml,willard2023scientific,hoerl1970ridge}.
+
+Using two years of real-world measurements from 200 German LV feeders across 121 substations (FeederBW v1.1 \cite{treutlein2026feederbw}), we evaluate this two-stage workflow chronologically (Fig.~\ref{fig:pipeline_overview}) across a 30-feature canonical pipeline, five-fold overlapping-support cross-validation, and swapped-year confirmation, testing four quantitative questions:
+\begin{enumerate}
+\item \textbf{Reconciling linear physics vs.\ trees:} Does the linear-to-tree error gap reflect missing additive covariates or the single bilinear $C_{\mathrm{PV}}\cdot I_{\mathrm{GHI}}$ interaction, and does continuous accuracy translate into better Stage-1 top-$K$ selection?
+\item \textbf{Multi-objective budget allocation:} Across meter pools $K \in \{8, 12, 16, 20, 24, 28\}$, where does a Year-1 cross-validated composite ranker weakly Pareto-dominate installed PV capacity without fragile ad-hoc reserves, and at what budgets or subgroups does dominance break down?
+\item \textbf{Score--calibrator decoupling in prospective screening:} How do weather-conditioned models compare against daylight climatology, astronomical clear-sky \cite{haurwitz1945insolation,yang2019smart}, irradiance-scaled 24-h persistence, and causal feeder-local OLS regression under matched false-positive control?
+\item \textbf{Registry currency:} Across recorded PV step additions, how strongly does registry staleness degrade error relative to model choice?
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures_v33/fig1_v33_pipeline_overview.pdf}
+\caption{\textbf{End-to-end two-stage operational framework and headline fixed-budget findings on FeederBW v1.1.} \textbf{a} Chronological pipeline separating Stage-1 meter-free prioritisation ($T_0$ registry and training-year weather under leave-substation-out isolation; budget $K \in \{8\text{--}28\}$, capacity reserves, and Year-1 cross-validated weighted composite scoring) from Stage-2 automated weekly upload screening and Adaptive Conformal Inference, plus multi-endpoint phase-current and apparent-power audits. \textbf{b} Cross-budget capture across $K=8$--$28$ under the fixed bilinear $\mathrm{S_0}$ scorer (bar labels denote worst unmonitored P99 export in kW), showing \vTZeroDomMin--\vTZeroDomMax\% weak three-metric dominance over installed-PV ranking for $K=8$--$24$ and degradation to \vTZeroDomKTwoEight\% at $K=28$. \textbf{c} Stage-2 operational capture and P90 non-event alert days at $K=20$ across astronomical clear-sky persistence, NWP-scaled 24-h persistence, causal feeder-local OLS, bilinear $\mathrm{S_0}$, and residual trees.}
+\label{fig:pipeline_overview}
+\end{figure}
+
+\section{Data and Methodology}
+\label{sec:methods}
+
+\subsection{Telemetry verification, fleet overview, and multi-split experimental design}
+All FeederBW v1.1 and v1.0 archives ($7.96$\,GiB total) \cite{treutlein2026feederbw} passed checksum verification (Supplementary Table~S1A). Across the full 200-feeder cohort spanning 121 secondary MV/LV substations (50 multi-feeder substations co-locate 129 circuits, 64.5\%), installed end-of-study capacity exhibits sharp right-skew (Supplementary Table~S1B): rooftop PV reaches up to 580\,kW per feeder, alongside residential batteries, heat pumps, storage heaters, and EV chargers. Six commercial feeders carry zero housing units ($N_{\mathrm{HU}}=0$, including heavy import industrial profiles documented in Supplementary Table~S11C) and are excluded from per-household residential normalization, leaving 194 residential-mixed circuits (cohort Res194) across 116 substations.
+
+Native 1-minute active power $P_{f,\tau}$ (kW; positive net import, negative reverse export) was aggregated onto UTC hours $[t, t+1\text{\,h})$ requiring $\ge 30$ valid minutes per hour, extracting hourly mean $P_{\text{mean}}$, intra-hour minimum $P_{\min}$, reverse-minute fraction, and maximum phase current $I_{\max}$. Because the ICON-D2 weather archive spans two local German calendar years (31 March 2023 22:00 UTC to 31 March 2025 21:00 UTC, $17{,}544$\,h) while dated asset snapshots begin at 1 April 2023 00:00 UTC, backward as-of alignment yields a $17{,}542$\,h panel (Supplementary Table~S14). De-accumulated hourly GHI ($I_{\text{GHI}} = \max(I_{\text{dir}}, 0) + \max(I_{\text{diff}}, 0)$, W\,m$^{-2}$) from DWD ICON-D2 1--3\,h runs \cite{treutlein2026feederbw,zangl2015icon} peaks in cross-correlation with fleet-mean $P_{\min}$ ($r = -0.878$) at strictly zero lag (Supplementary Note~1). Because upstream metering periods of seven commercial BDEW profile columns (g0--g6) are undocumented \cite{treutlein2026feederbw}, all primary and confirmation pipelines use the clean 30-feature matrix (excluding g0--g6), while 37-feature sensitivity checks are retained for targeted comparisons (Supplementary Table~S12).
+
+To isolate spatial leakage and covariate shift, we evaluate three complementary leave-substation-out (LSO) protocols (Supplementary Table~S2):
+\begin{enumerate}
+\item \textbf{Primary High-PV extrapolation (Y1 Low-PV $\to$ Y2 High-PV):} Stratified on 1 April 2023 PV density, training on 86 substation-disjoint Low-PV feeders ($\le Q_{0.50} = 0.651$\,kW\,HU$^{-1}$, 59 substations, Year~1) and testing on 49 unseen High-PV candidates ($\ge Q_{0.75} = 1.430$\,kW\,HU$^{-1}$, 43 substations, Year~2) using asset snapshots frozen at $T_0 = \text{31 March 2024 23:59 UTC}$. A Moderate-PV sensitivity cohort ($n = 48$, zero shared feeders and 14 shared substations with High-PV 49) and its 31-feeder substation-disjoint subgroup ($n = 31$, zero substation overlap) are evaluated under the same cutoff.
+\item \textbf{Co-primary overlapping-support Res194 five-fold LSO (Y1 $\to$ Y2):} Substation-grouped five-fold cross-validation across all 194 residential circuits (116 substations), where 99.5\% of Year-2 test hours fall inside training PV-density support. Alongside the saturated 80-meter deployment (41.2\%), we evaluate non-saturated pools at $K = 20$ (10.3\%) and $K = 40$ (20.6\%).
+\item \textbf{Swapped-year independent confirmation (Y2 Low-PV $\to$ Y1 High-PV):} Trains on Year-2 Low-PV feeders ($n = 86$) and evaluates on Year-1 High-PV candidates ($n = 49$, cutoff $T_{0,\text{swap}} = \text{1 April 2023}$). Importantly, Stage-1 weather grids in swapped confirmation strictly replay Year-2 training weather (zero Year-1 weather leakage), and weekly clock indices align Saturday 1 April 2023 against Monday 1 April 2024 consistently across both years (Supplementary Table~S14).
+\end{enumerate}
+
+\subsection{Deterministic model arms, baseline rules, and Stage-1 prioritisation}
+All gradient-boosted trees execute deterministically on CPU (LightGBM, 200 trees, learning rate 0.06, 31 leaves, bin subsampling $100{,}000$, deterministic row-wise execution across four threads, seed 42) \cite{ke2017lightgbm}; multi-seed variance is audited independently across 20 seeds (Supplementary Table~S20). Table~\ref{tab:model_arms} defines all plain-language models and baselines (programmatic crosswalk in Supplementary Note~2). For targets $Y \in \{P_{\text{mean}}, P_{\min}\}$, linear-plus-residual learners fit an unscaled Ridge ($\lambda = 10.0$) \cite{hoerl1970ridge} physical baseline $\hat{Y}_{\text{lin}}$ plus a GBDT residual $\hat{r}_{\text{GBDT}}(\mathbf{x})$:
+\begin{equation}
+\hat{Y}_{f,t} = \beta_0 + \beta_1 \frac{C_{\text{PV},f} I_{\text{GHI},f,t}}{1000} + \beta_2 C_{\text{HP},f}\text{HDD}_{f,t} + \beta_3 C_{\text{SH},f}\text{HDD}_{f,t} + \beta_4 N_{\text{HU},f} + \hat{r}_{\text{GBDT}}(\mathbf{x}_{f,t}).
+\label{eq:hybrid}
+\end{equation}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Plain-language definitions of all Stage-1 placement rules, regression models, and Stage-2 baselines (programmatic identifiers in Supplementary Note~2).}}
+\label{tab:model_arms}
+\scriptsize
+\resizebox{\textwidth}{!}{\begin{tabular}{llp{7.8cm}}
+\toprule
+Category & Plain-Language Label & Specification \& Operational Role \\
+\midrule
+Zero-model rules & Installed PV capacity (PV kW) & Ranks candidates by descending $C_{\text{PV}}(T_0)$ (bulk export proxy). \\
+ & PV density (PV/HU) & Ranks candidates by descending $C_{\text{PV}}(T_0)/N_{\text{HU}}(T_0)$ (per-HU proxy). \\
+\midrule
+Regression / & Linear baseline (3F) & Additive Ridge on $(C_{\text{PV}}, I_{\text{GHI}}, N_{\text{HU}})$ without $C_{\text{PV}}\cdot I_{\text{GHI}}$. \\
+Placement / & Additive linear baseline (24F) & Additive Ridge across all 24 non-interaction weather, calendar, and DER registry features without bilinear $C_{\text{PV}}\cdot I_{\text{GHI}}$. \\
+Stage-2 scorers & Bilinear envelope ($\mathrm{S_0}$) & Two-term Ridge on $(C_{\text{PV}}I_{\text{GHI}}/1000, N_{\text{HU}})$ in Eq.~\eqref{eq:hybrid}; $\hat{r}_{\text{GBDT}} \equiv 0$. \\
+ & PV+battery bilinear ($\mathrm{S_{0,Bat}}$) & Extends $\mathrm{S_0}$ with battery kW capacity and battery--irradiance terms ($C_{\text{bat}}\cdot I_{\text{GHI}}$). \\
+ & Direct tree (Direct 30F) & Pure 30-feature LightGBM; $\hat{Y}_{\text{lin}} \equiv 0$. \\
+ & PV+HU residual tree (30F) & Bilinear linear $(\beta_0, \beta_1, \beta_4)$ plus 30-feature residual LightGBM. \\
+ & Full-env.\ residual tree (30F) & Full linear terms $(\beta_0\text{--}\beta_4)$ plus 30-feature residual LightGBM. \\
+\midrule
+Multi-objective & Capacity-reserve hybrid ($\rho_{\text{cap}}$) & Locks top $K_{\text{cap}}=\text{round}(\rho_{\text{cap}}K)$ by $C_{\text{PV}}(T_0)$, fills $K-K_{\text{cap}}$ by secondary ranker ($\rho_{\text{cap}} \in \{25,50,75\}\%$). \\
+placement & $T_0$ weighted composite (25/75) & Pre-locked ($w_f=0.25, w_{\mathrm{P99}}=0.75$) on Year-1 five-fold LSO CV: $w_f\tilde{F}_f(T_0)+(1-w_f)\tilde{E}_{99,f}(T_0)$ via $\mathrm{S_0}$ predictions (with rank-normalized variant). \\
+ & Predicted net-P99 only (0/100) & Special case $w_f=0, w_{\mathrm{P99}}=1$ ranking purely by $\mathrm{S_0}$-predicted net feeder-head P99 export $\tilde{E}_{99,f}(T_0)$. \\
+\midrule
+Stage-2 & Valid daylight climatology & Non-negative empirical $(\text{HoD}\times\text{Month})$ climatology $\max(0, -\bar{P}_{\min}/N_{\text{HU}})$ masked strictly to $I_{\text{GHI}}>0$. \\
+baselines & Post-meter lags (7-d, 4-wk, 24-h) & Strictly post-installation Year-2 target telemetry (lag 168\,h, 4-wk HoD mean, or lag 24\,h; zero Year-1 targets). \\
+(Fixed $\mathrm{S_0}$ list) & Astronomical clear-sky 24-h & Solar-geometry clear-sky ratio $I_{\text{clr},t}/I_{\text{clr},t-24}$ \cite{haurwitz1945insolation,yang2019smart} scaling 24-h lag export, zero NWP input. \\
+ & NWP irradiance-scaled 24-h & NWP forecast ratio $\text{clip}(I_{\text{GHI},t}/I_{\text{GHI},t-24}, 0, 3)$ scaling 24-h lag export post-installation. \\
+ & Causal feeder-local OLS & Per-feeder causal linear model $\hat{P}_{f,t}=a_f+b_f I_{\text{GHI},t}$ fitted strictly on accumulated post-meter hours. \\
+ & Post-meter 1-h lag bound & Causal 1-h lag telemetry $-P_{\min,t-1}/N_{\text{HU}}$ communication upper bound. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+On cutoff date $T_0$, each candidate's frozen registry row is cross-joined with an $8{,}784$\,h Year-1 weather calendar averaged across training substations (local per-candidate Year-1 calendars are tested in §3.3). Let $\hat{Y}^{(0)}_{f,t}$ denote the $\mathrm{S_0}$ prediction for candidate $f$ across that Year-1 calendar; predicted reverse-flow frequency is $F_f(T_0) = \sum_t \mathbb{I}[-\hat{Y}^{(0)}_{f,t}/N_{\text{HU},f}(T_0) \ge 0.50]$ and predicted feeder-head extreme export is $E_{99,f}(T_0) = \text{Quantile}_{0.99,t}(-\hat{Y}^{(0)}_{f,t})$. Both are min--max normalized strictly inside each evaluation pool $\mathcal{P}$ as $\tilde{F}_f(T_0) = (F_f - \min_{\mathcal{P}}F)/(\max_{\mathcal{P}}F - \min_{\mathcal{P}}F)$ and analogously $\tilde{E}_{99,f}(T_0)$, yielding the scalarized score $w_f \tilde{F}_f(T_0) + (1-w_f)\tilde{E}_{99,f}(T_0)$ (recomputed cleanly inside each bootstrap pool). Sweeping $w_f \in \{0.00, 0.25, 0.50, 0.75, 1.00\}$ on Year-1 Low-PV five-fold LSO CV before viewing Year-2 identifies an identical weak-dominance plateau for $w_f \le 0.75$ while pure frequency ranking ($w_f = 1.0$) collapses (Supplementary Table~S22); we therefore pre-lock $w_f = 0.25$ alongside the $0/100$ pure predicted net-P99 ablation ($w_f = 0$). Two operational endpoints are tracked jointly: \textbf{per-household export frequency (Ep.A)}, defined as $P_{\min}/N_{\text{HU}} \le -1.0$\,kW\,HU$^{-1}$ ($14.4\%$ of Year-2 High-PV hours), and \textbf{unmonitored feeder-head export magnitude (Ep.B)}, measured by the worst unmonitored feeder's Year-2 99th-percentile export (kW), plus multi-endpoint $I_{\max}$, apparent power $S$, and 60-min $P_{\text{mean}}$ checks (Supplementary Table~S23).
+
+\subsection{Stage-2 automated weekly telemetry upload, ACI screening, and statistical inference}
+We model \textbf{prospective operational screening} on installed feeder-head meters transmitting automated weekly telemetry batches every Monday at 00:00 UTC (weeks $w \in \{0, 1\}$ warmup; 351 post-warmup days spanning 50 full weeks plus 31 March 2025). Archived 1--3\,h DWD ICON-D2 runs serve as a near-nowcast weather upper bound; we quantify sensitivity to realistic day-ahead forecast errors by injecting 15\% and 25\% multiplicative GHI noise (Supplementary Table~S22), and compare directly against daylight climatology, solar-geometry astronomical clear-sky persistence (zero NWP), NWP-scaled 24-h persistence, and causal feeder-local OLS regression.
+
+For each deployed feeder $f$, scores $s_{f,t} = -\hat{P}_{\min,f,t}/N_{\text{HU},f}(T_0)$ use frozen $T_0$ attributes while realized event labels $y_{f,t} = \mathbb{I}[P_{\min,f,t}/N_{\text{HU},f}(t) \le -1.0]$ use as-of $N_{\text{HU}}$ (3/49 feeders changed $N_{\text{HU}}$, 0.024\% of rows). At Monday 00:00 UTC, if the 336-element circular buffer $\mathcal{B}_{f,w}$ of recent negative-class ($y=0$) scores holds $< 48$ entries, $\tau_{f,w} = \tau_{\text{init}}$ (Year-1 out-of-sample 99th-percentile negative score); otherwise:
+\begin{equation}
+q_{f,w} = \min\!\left(1.0,\;\max\!\left(0.0,\;\frac{\lceil(|\mathcal{B}_{f,w}|+1)(1-\alpha_{f,w})\rceil}{|\mathcal{B}_{f,w}|}\right)\right), \qquad \tau_{f,w} = \text{Quantile}\!\left(\mathcal{B}_{f,w},\, q_{f,w}\right),
+\label{eq:stage2_q}
+\end{equation}
+with $q_{f,w} = 1 - \alpha_{f,w}$ in the nominal regime, alerting when $s_{f,t} \ge \tau_{f,w}$. After week $w$ closes, an Adaptive Conformal Inference (ACI) step \cite{gibbs2021adaptive} updates $\alpha_{f,w+1} = \text{clip}(\alpha_{f,w} + 0.07(\alpha_{\text{nom}} - \text{FP}_w/n_{\text{neg},w}), 0.0005, 0.50)$ when $n_{\text{neg},w} > 0$. \textbf{Finite-buffer degeneracy disclosure:} Because weekly batching, clipping, and $n_{\text{neg},w}=0$ freezing depart from online ACI \cite{gibbs2021adaptive,zaffran2022agaci,feldman2023risk}, conservative $\alpha_{\text{nom}} = 0.005$ with $|\mathcal{B}| \le 336$ pins Eq.~\eqref{eq:stage2_q} at the \textbf{rolling two-week buffer maximum ($q_{f,w} \equiv 1.000$)} whenever $\alpha_{f,w} < 2/337 \approx 0.005935$. We report both 24-h and daylight ($I_{\text{GHI}} > 0$) realized FPRs alongside AUROC and AUPRC \cite{saito2015prc}.
+
+Because placement generalizes across circuits, \textbf{substation-clustered re-ranking bootstrap} (resampling the 43 High-PV or 116 Res194 substations with replacement and re-ranking proportional Top-$K_b$ lists; shared $B = 10{,}000$ draw stream for Tables~S13 and~S18, $B = 2{,}000$ for the full budget grid) \cite{field2007cluster,cameron2008cluster} serves as our primary inferential scope, alongside Harrell--Davis smoothed 90th-percentile false-alarm estimators (HD-P90) \cite{harrell1982quantile}, Schuirmann two one-sided equivalence tests (TOST, $\pm 2.0$\,pp margin) \cite{schuirmann1987tost}, two-sided CI-inversion mid-$P$ values \cite{lancaster1961midp}, and Holm--Bonferroni multiplicity adjustment \cite{holm1979simple} within each explicitly enumerated family (Supplementary Note~4). Compute cost on a 4-thread CPU is $0.010$\,s (bilinear linear) / $5.25$\,s (30F residual tree) for fitting and $68.3$\,ms for full-year Stage-2 replay (Supplementary Table~S1A).
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Substation sharing, zero-lag weather alignment, and active-power boundaries}
+Aggregating $209{,}189{,}649$ 1-minute logs over the $17{,}542$\,h UTC span retains $3{,}488{,}345 / 3{,}508{,}400$ feeder-hours (\textbf{99.43\% coverage}; Fig.~\ref{fig:fleet_audit}, Supplementary Table~S1B). Three physical constraints bound the problem: (i) \textbf{129 of 200 feeders (64.5\%)} share an MV/LV substation across 50 multi-feeder substations (Fig.~\ref{fig:fleet_audit}b), requiring strict LSO isolation and inducing substation-level reverse-flow diversity cancellation across co-located circuits (Supplementary Table~S23); (ii) 171 feeders (85.5\%) exhibit reverse active power ($P < 0$; Spearman $\rho = +0.890$ with PV density across $n = 194$ residential circuits; Fig.~\ref{fig:fleet_audit}c); and (iii) top-5\% three-phase $|P|$ misses \textbf{30.43\%} of top-5\% maximum single-phase current ($I_{\max}$) hours and \textbf{3.67\%} of top-5\% apparent power ($S$) hours, while busbar voltage logs lack phase resolution and transformer ratings (Fig.~\ref{fig:fleet_audit}d). Active-power models are thus bounded to feeder-head screening rather than EN~50160 voltage compliance.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures_v33/fig2_v33_fleet_substation_audit.pdf}
+\caption{\textbf{Fleet DER heterogeneity, substation sharing, and active-power observability boundaries.} \textbf{a} End-of-study installed capacities across $n = 200$ feeders (IQR box, median circle, P95 whisker). \textbf{b} Feeders per MV/LV substation (50 multi-feeder substations host 129 co-located feeders, 64.5\%). \textbf{c} PV density versus reverse active-power share ($P < 0$; Spearman $\rho = +0.890$ across $n = 194$ residential circuits vs.\ six excluded zero-HU commercial feeders). \textbf{d} Summer ICON-D2 valid-hour irradiance versus fleet mean active power $P$ (0\,h lag correlation $r = -0.88$; top-5\% $|P|$ misses 30.4\% of top-5\% $I_{\max}$ hours).}
+\label{fig:fleet_audit}
+\end{figure}
+
+\subsection{Continuous RMSE decomposition: isolating bilinear physics from additive covariates}
+Figure~\ref{fig:eq37_cosub}a and Table~\ref{tab:eq37_ablation} directly resolve the apparent contradiction with prior DSO-metadata regression studies \cite{treutlein2025pseudo}. Under canonical 30-feature dual space-and-time LSO (Low-PV $\to$ High-PV extrapolation, where 74.9\% of test hours exceed training PV-density support), the 3-feature linear baseline gives $\vPlainLRRmse$\,kW $P_{\min}$ RMSE. Expanding linearly to \textbf{all 24 additive non-interaction covariates} yields virtually identical error ($\vAddTwoFourRmse$\,kW, Peak-P95 $61.69$\,kW), trailing the Direct 30F tree ($\vDirRmse$\,kW) and proving that missing additive weather or calendar features do not explain poor linear transfer. Instead, introducing the single bilinear PV--irradiance interaction ($C_{\text{PV}}\cdot I_{\text{GHI}}/1000$) in $\mathrm{S_0}$ cuts $P_{\min}$ RMSE to \textbf{\vSZeroRmse\,kW} (Peak-P95 $28.63$\,kW), capturing \textbf{\vRecFromAddPct\%} of the error reduction from the 24-feature additive linear baseline to the PV+HU residual tree (\textbf{\vPvaRmse\,kW}; \vRecFromPlainPct\% relative to the 3-feature baseline). Adding battery--irradiance terms yields $11.32$\,kW overall ($28.74$\,kW Peak-P95), reflecting inverter capacity vs.\ unobserved state-of-charge saturation.
+
+Conversely, in the \textbf{co-primary Res194 five-fold LSO (30F)} where 99.5\% of Year-2 hours lie inside training PV support (Supplementary Table~S19A), nonlinear trees genuinely beat both additive linear ($12.53$\,kW 3F; $11.94$\,kW 24F) and bilinear regression ($10.00$\,kW) on in-support $P_{\min}$ RMSE: PV+HU ($8.63$\,kW) and Full-env.\ ($8.66$\,kW) residual trees as well as Direct 30F ($8.83$\,kW) all improve clearly, and 24-feature additive linear regression falls further behind on the 0.47\% out-of-support tail. Three-way subsampling controls (37F sensitivity, Fig.~\ref{fig:eq37_cosub}b) confirm $+1.16$\,kW spatial leakage when 11 co-substation feeders enter training ($11.65$ vs.\ $10.49$\,kW), while High-HP LSO (Fig.~\ref{fig:eq37_cosub}d, Supplementary Table~S5) reveals that negative quadratic heating-degree-day curvature at cold temperatures causes overall RMSE to worsen ($+1.23$\,kW, $P<0.001$) while improving Peak-P95 accuracy ($-1.94$\,kW, $P=0.004$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures_v33/fig3_v33_model_transfer_and_mechanism.pdf}
+\caption{\textbf{Continuous regression decomposition across extrapolation and overlapping-support regimes.} \textbf{a} Canonical 30-feature Dual-LSO $P_{\min}$ RMSE isolating the 24-feature additive linear baseline from bilinear $\mathrm{S_0}$, Direct 30F, and residual trees (\vRecFromAddPct\% error recovery driven by $C_{\text{PV}}\cdot I_{\text{GHI}}$). \textbf{b} Co-substation subsampling control ($n = 86$ training feeders, $B = 2{,}000$). \textbf{c} Per-feeder RMSE gain over a 31-feature Treutlein-style baseline versus initial PV-density ratio (42/49 improved, Spearman $\rho = -0.25$, $P = 0.089$). \textbf{d} High-heat-pump LSO overall versus Peak-P95 RMSE trade-off.}
+\label{fig:eq37_cosub}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Continuous active-power prediction under chronological unseen-substation transfer (Year-1 Low-PV $\to$ Year-2 High-PV, $n = 49$ feeders across 43 unseen substations, 30-feature canonical matrix).} Additive linear expansion from 3 to 24 features leaves error nearly unchanged (\vPlainLRRmse $\to$ \vAddTwoFourRmse\,kW), whereas the single bilinear PV--irradiance interaction accounts for \vRecFromAddPct\% of the error reduction to residual tree models. Complementary five-fold overlapping-support (Res194) and 37-feature High-HP sensitivity results appear in Supplementary Tables~S19A and~S3--S4.}
+\label{tab:eq37_ablation}
+\footnotesize
+\setlength{\tabcolsep}{6.0pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Model Arm (Canonical 30F) & Pooled $P_{\min}$ RMSE (kW) & Feeder-Avg RMSE (kW) & Peak-P95 RMSE (kW) \\
+\midrule
+\csname @@input\endcsname "generated_tables_v33/table2_v33_rmse_rows.tex"
+\bottomrule
+\end{tabular}
+\vspace{0.25em}
+\parbox{\textwidth}{\footnotesize All models predict hourly minimum active power $P_{\min}$ on unseen substations using identical feature visibility (excluding seven undocumented commercial BDEW columns). Peak-P95 denotes RMSE across each test feeder's top 5\% export hours.}
+\end{table}
+
+\subsection{Staged placement trade-offs and formal $T_0$ multi-objective dominance}
+Under the canonical 30-feature pipeline at $K = 20$ (Fig.~\ref{fig:stage1_guardrail}a, Table~\ref{tab:causal_dso}, Supplementary Table~S18), holding the Stage-2 scorer fixed at the PV+HU residual tree separates placement complexity from alert scoring. Compared against objective-matched simple rankers, residual-tree placement adds only \textbf{$+0.89$\,pp} over zero-model PV density ($30.47\%$ vs.\ $29.58\%$; 95\% re-rank CI $[-2.38, +3.52]$\,pp, $P = 0.610$, $P_{\text{Holm}} = 1.000$; 90\% TOST CI \vTostAPvHu\,pp; Supplementary Table~S18) and \textbf{$+0.92$\,pp} over bilinear $\mathrm{S_0}$ ($30.47\%$ vs.\ $29.55\%$; 95\% CI $[-1.58, +3.62]$\,pp, $P = 0.459$; 90\% TOST CI \vTostBSZero\,pp), failing pre-declared $\pm 2.0$\,pp equivalence. Across 20 LightGBM seeds (Supplementary Table~S20), the fixed-scorer gap averages $+0.76 \pm 0.35$\,pp (range $-0.14$ to $+0.99$\,pp for PV+HU 30F; $+0.40 \pm 0.50$\,pp for Full-env.\ 30F), and Stage-1 ablations confirm robustness to Year-1 local weather calendars (identical $K=20$ capture $29.55\%$ vs.\ $30.47\%$, Kendall $\tau = 0.794$ vs.\ $0.814$), Stage-1 cutoffs $0.50$--$1.00$\,kW\,HU$^{-1}$, and Ep.A cutoffs $-0.50$ to $-1.50$\,kW\,HU$^{-1}$ ($+0.86$ to $+0.92$\,pp). An exploratory battery-adjusted proxy $(C_{\text{PV}} - 0.5\,C_{\text{bat}})/N_{\text{HU}}$ lifts simple-rule capture to $30.18\%$ ($+0.29$\,pp gap). Conversely, two failure boundaries appear: lowering the Stage-1 cutoff to $0.25$\,kW\,HU$^{-1}$ reverses the sign to $-1.14$\,pp ($28.48\%$ vs.\ $29.62\%$), and omitting bilinear $C_{\text{PV}}\cdot I_{\text{GHI}}$ collapses 24-feature additive linear placement to $10.24\%$ ($121.3$\,kW worst P99; $19.24\%$ for 3-feature linear regression; Supplementary Table~S20). Against installed-PV capacity, residual-tree placement raises capture ($30.47\%$ vs.\ $22.77\%$) at higher worst unmonitored P99 ($78.9$ vs.\ $67.8$\,kW).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures_v33/fig4_v33_stage1_dominance_and_endpoints.pdf}
+\caption{\textbf{Canonical 30-feature two-objective placement, cross-budget $T_0$ multi-objective dominance, multi-endpoint check, and Year-1 pre-lock calibration.} \textbf{a} $K = 20$ trade-off between worst unmonitored P99 export and end-to-end fleet-49 capture (filled: conservative $\alpha = 0.005$; open: nominal $1.0\%$), contrasting PV kW, PV/HU, capacity-reserve hybrids, $0/100$ predicted net-P99, and pre-locked $T_0$ weighted (25/75). \textbf{b} Cross-budget same-scorer trade-offs under fixed bilinear $\mathrm{S_0}$ across High-PV 49 ($K = 8$--$28$), Moderate-PV 48 ($K = 16$), and Disjoint-Sub 31 ($K = 16$); $K=28$ marks where composite dominance tapers to \vTZeroDomKTwoEight\% and Disj31 marks where installed PV capacity halves worst unmonitored P99 ($19.6$ vs.\ $45.6$\,kW). \textbf{c} Direct Stage-1 multi-endpoint comparison across $P_{\min}$, $P_{\text{mean}}$, top-5\% $I_{\max}$, and apparent power $S$, with 50-substation aggregation diversity inset. \textbf{d} Year-1 five-fold LSO CV weight sweep pre-locking $w_f = 0.25$ on the flat $w_f \le 0.75$ weak-dominance plateau without peeking at Year~2.}
+\label{fig:stage1_guardrail}
+\end{figure}
+
+Across budgets $K \in \{8, 12, 16, 20, 24, 28\}$ under the fixed bilinear $\mathrm{S_0}$ scorer (Fig.~\ref{fig:stage1_guardrail}b, Main Table~\ref{tab:cross_budget}, Supplementary Table~S15A), ad-hoc two-list capacity-reserve hybrids exhibit strong single-feeder fragility. On the realized High-PV 49 cohort, 50\% capacity reservation degrades worst unmonitored P99 at $K \in \{12, 16\}$ ($89.6$ vs.\ $73.6$\,kW because $K_{\text{cap}} < 10$ misses 10th-ranked Feeder~101) while matching or beating pure capacity at $K \in \{20, 24, 28\}$; conversely, 75\% capacity reservation outperforms pure capacity at isolated budgets ($K = 16, 20$), yet full-grid substation re-rank bootstrapping ($B = 2{,}000$) and leave-one-feeder-out removal of Feeder~101 ($89.6$\,kW) or Feeder~153 ($73.6$\,kW) reveal low dominance reliability across resampling.
+
+In sharp contrast, replacing ad-hoc two-list merging with the formal \textbf{$T_0$ weighted composite (25/75)}—pre-locked strictly on Year-1 five-fold LSO CV ($w_f = 0.25, w_{\mathrm{P99}} = 0.75$ from the $w_f \le 0.75$ plateau, normalized inside each pool)—outperforms installed PV capacity simultaneously across worst unmonitored P99, reverse-flow capture, and non-event FA days across $K = 12$--$24$ (and ties P99 while winning on capture and FA days at $K = 8$), achieving \textbf{\vTZeroDomMin--\vTZeroDomMax\% weak Pareto dominance} over PV capacity across $K = 8$--$24$ ($64.7$ vs.\ $67.8$\,kW, $24.85\%$ vs.\ $22.18\%$, $275$ vs.\ $318$ FA days at $K = 20$; Table~\ref{tab:cross_budget}). By contrast, pure $0/100$ predicted net-P99 ($w_f = 0$) ties capacity-ranking selections on capture roughly half the time (lower strict dominance), while weighted composite dominance \textbf{tapers cleanly at large budget $K = 28$} to \vTZeroDomKTwoEight\% (FA days \vKTwoEightTZeroFa\ vs.\ \vKTwoEightPvFa). Furthermore, on the substation-disjoint Moderate-PV subgroup ($n = 31$, $K = 16$; Supplementary Table~S15B), installed PV capacity ranking matches unweighted capture ($26.75\%$ vs.\ $26.85\%$) while halving worst unmonitored P99 ($19.6$ vs.\ $45.6$\,kW). Direct Stage-1 audits across $I_{\max}$, apparent power $S$, and 60-min $P_{\text{mean}}$ (Fig.~\ref{fig:stage1_guardrail}c, Supplementary Table~S23) confirm that the weighted composite balances $P_{\min}$ ($50.9\%$) with top-5\% $I_{\max}$ ($51.1\%$, $84.4\%$ during reverse export) and $S$ ($57.0\%$), whereas retargeting a 30F tree directly onto raw $I_{\max}$ drops reverse-flow capture to $35.7\%$ because winter heating dominates raw line currents. Across the 50 multi-feeder substations, net substation reverse-export energy ($1{,}406.9$\,MWh) is $10.5\%$ below the gross feeder-head sum ($1{,}572.4$\,MWh), quantifying inter-feeder diversity cancellation.
+
+\subsection{Overlapping-support (Res194) and swapped-year confirmations}
+Two independent confirmations test whether our placement and Stage-2 findings survive beyond the single High-PV extrapolation split (Fig.~\ref{fig:clock_attribution}b,f; Supplementary Table~S19):
+\begin{enumerate}
+\item \textbf{Co-primary Res194 five-fold LSO (30F, 99.5\% in-support, 116 substations):} Despite trees beating bilinear $\mathrm{S_0}$ by $1.17$--$1.37$\,kW on continuous $P_{\min}$ RMSE (§3.2), fixed-scorer placement shows \textbf{zero advantage for trees over simple rules} across both saturated and non-saturated pools (Supplementary Table~S19A--B). At $K = 80$ ($41.2\%$ of 194 feeders), PV+HU 30F under its own scorer ($42.38\%$) matches bilinear $\mathrm{S_0}$ ($42.40\%$) and PV density ($42.29\%$); at $K = 40$ ($20.6\%$, Stage-1 capture $55.6$--$78.0\%$), PV density ($36.44\%$) edges out both PV+HU 30F ($36.14\%$) and $\mathrm{S_0}$ ($35.44\%$ under tree scorer; $36.51\%$ under $\mathrm{S_0}$); and per-fold allocation ($K = 4, 8$ per fold) reproduces the same bilinear-or-density parity. Meanwhile, pre-locked $T_0$ weighted (25/75) beats installed PV capacity at non-saturated budgets $K = 20$ ($+6.86$\,pp, $P = 0.009$, $-107$ FA days, \vResTwentyDom\% weak dominance) and $K = 40$ ($+7.64$\,pp, $P = 0.003$, $-200$ FA days, \vResFortyDom\% dominance), as well as $K = 80$ ($+0.36$\,pp, $P = 0.029$, TOST equivalence pass on 116 substations; Supplementary Table~S19B). Thus, Stage-1 vs.\ continuous RMSE decoupling is a genuine rank-order property, not an extrapolation artifact.
+\item \textbf{Swapped-year independent confirmation (Train Y2 Low-PV $\to$ Test Y1 High-PV, $T_{0,\text{swap}} = 2023\text{-}04\text{-}01$):} On an untouched weather year, three core results replicate cleanly (Supplementary Table~S19C--D): (a) at $K = 20$ under a fixed PV+HU 30F scorer, bilinear $\mathrm{S_0}$ ($30.08\%$) outperforms both PV+HU 30F ($29.25\%$) and Full-env.\ 30F ($28.44\%$); (b) budget-by-reserve ordering replicates closely (pure linear wins at $K = 8$; 75\% reserve beats installed PV capacity on all three metrics at $K = 16$; pre-locked $T_0$ weighted 25/75 dominates PV capacity in $70.1$--$79.4\%$ of substation draws at $K = 8, 16, 20$, while degrading in false alarms at $K = 28$); and (c) weather-conditioned Stage-2 scorers ($29.45$--$30.40\%$ capture) outpace lag-24h daily ($6.20\%$), astronomical clear-sky ($6.75\%$), daylight climatology ($9.59\%$, AUROC $0.958$, zero nighttime alerts), and NWP-scaled 24-h persistence ($19.17\%$, AUPRC $0.854$) by $+10.3$ to $+11.2$\,pp. \textbf{Crucial failure boundary:} Stage-2 residual tree false-alarm P90 relief does \emph{not} stabilize across weather years—on the fixed $\mathrm{S_0}$ Top-20 shortlist in Year~1, PV+HU 30F shifts FA counts from $173 \to 167$\,d, whereas Full-env.\ 30F \emph{worsens} false alarms ($173 \to 186$\,d, and $195$--$201$\,d / $19.39$--$20.12$\,d P90 on its own shortlist; Fig.~\ref{fig:clock_attribution}b).
+\end{enumerate}
+
+\subsection{Weekly ACI feedback replay, Stage-2 persistence decoupling, and false-alarm attribution}
+Static Year-1 thresholds fail on unseen High-PV feeders ($9.5$--$12.3\%$ FPR) because negative-class 99th-percentile scores shift $4.2\times$--$8.8\times$ (Supplementary Table~S6). Under weekly ACI replay over the 351-day post-warmup window ($58{,}375$ fleet-49 event hours), realized 24-h FPRs span $0.564$--$0.745\%$ in the conservative regime ($\alpha_{\text{nom}} = 0.005$ + ceiling) and \textbf{\vNomFprRange} in the nominal regime ($\alpha_{\text{nom}} = 1.0\%$), exceeding nominal targets across all pipelines (Table~\ref{tab:causal_dso}). Because zero nighttime hours ($I_{\text{GHI}} = 0$) trigger alerts, daylight-only realized FPRs are $\approx 2.1\times$ higher. Three operational mechanisms emerge (Tables~\ref{tab:causal_dso}--\ref{tab:stage2_diag}, Fig.~\ref{fig:clock_attribution}):
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures_v33/fig5_v33_stage2_screening_and_confirmations.pdf}
+\caption{\textbf{Stage-2 score--calibrator frontier, false-alarm tail replication, $B = 10{,}000$ paired CIs, and overlapping-support / swapped-year confirmations.} \textbf{a} Forward $\alpha$-sweep frontier on total non-event alert days on the fixed bilinear shortlist, contrasting weather scorers against astronomical clear-sky persistence, NWP-scaled 24-h persistence, and causal feeder-local OLS regression (plus ex-post $0.60\%$ pooled vs.\ per-feeder static FPR). \textbf{b} Fixed-list P90 FA days across forward conservative, nominal, and ex-post pooled vs.\ per-feeder $0.60\%$ static FPR. \textbf{c,d} Shared-stream $B = 10{,}000$ three-scope 95\% paired bootstrap CIs (complete 33-row Holm table in Supp.\ Table~S13) for capture (\textbf{c}) and FA days (\textbf{d}). \textbf{e} Canonical 30F four-cell matrix (Shapley 67.2\% placement / 32.8\% scorer). \textbf{f} Out-of-sample confirmations across non-saturated Res194 ($K = 20, 40, 80$) and swapped Year~2 $\to$ Year~1 ($K = 20$).}
+\label{fig:clock_attribution}
+\end{figure}
+
+\begin{enumerate}
+\item \textbf{Score--calibrator decoupling against climatology, astronomical clear-sky, NWP persistence, and causal local OLS:} Separating threshold-free ranking quality from forward threshold adaptation (Table~\ref{tab:stage2_diag}, Fig.~\ref{fig:pipeline_overview}c) resolves which components require weather-conditioned models. A valid daylight climatology masked strictly to $I_{\text{GHI}} > 0$ achieves strong threshold-free discrimination (AUROC \vClimAuroc, zero nighttime FP) yet collapses in forward capture (\vClimCap\% at \vClimFaDays\ FA days). True astronomical clear-sky 24-h persistence (solar geometry, zero NWP) captures only \vClrSkyCap\% ($249$ FA days), showing that cloud transients rather than clear-sky solar geometry govern residual variance. NWP irradiance-scaled 24-h persistence rises to \vNwpPersCap\% ($136$ FA days) but trails all weather-conditioned models across the entire forward $\alpha$-sweep frontier (Fig.~\ref{fig:clock_attribution}a). Remarkably, causal feeder-local OLS regression fitted strictly online post-installation attains AUROC \vOlsAuroc\ and \vOlsCap\% capture—essentially matching tree scorers on capture while incurring \vOlsFaDays\ FA days—whereas bilinear $\mathrm{S_0}$ ($\vLinFaDays$\,d) and residual trees (\vPvaOwnFaDays--\vFeFixFaDays\,d) cut alert volume sharply with 15--25\% GHI noise tolerance (Supplementary Table~S22).
+\item \textbf{Placement vs.\ scorer attribution and false-alarm tail mechanics:} In the canonical four-cell matrix (bilinear $\mathrm{S_0} \to$ PV+HU residual tree), Stage-1 placement drives $67.2\%$ of capture gain and Stage-2 scoring drives $32.8\%$ (Fig.~\ref{fig:clock_attribution}e). Against installed PV capacity + linear scoring, own-list PV+HU residual tree gains \textbf{\vSThirteenPrimDelta\,pp} ($P_{\text{Holm}} < 0.05$ on 14-day block and fixed-list substation, $5/33$ family-wide re-rank survivors at $B=10{,}000$; Supplementary Table~S13). On the fixed bilinear shortlist in Year~2 (Supplementary Table~S11A), Full-env.\ residual scoring reduces non-event FA days across \vSignFeWLT\ feeders (win/loss/tie, exact sign test $P = \vSignFeP$), trimming cohort FA days from \vLinFaDays\ to \vFeFixFaDays\ (with Feeders~104 and~71 accounting for \vShareSavOutliersFe\% of total savings) and reducing HD-P90 FA tails by up to $-9.9$\,d\,yr$^{-1}$ ($P_{\text{Holm}}=0.004$ fixed-list; Supplementary Table~S13). Crucially, Table~\ref{tab:stage2_diag} shows why pooled static-FPR calibration distorts tails: under ex-post pooled $0.60\%$ FPR, heavy-tail Feeder~104 absorbs most FP hours, whereas feeder-specific $0.60\%$ FPR calibration eliminates pooling distortion ($35.3$--$36.2\%$ capture, $29$--$49$ FA days).
+\item \textbf{Finite-buffer degeneracy, ACI drift, and prospective timing:} Under conservative $\alpha_{\text{nom}} = 0.005$, the unadjusted rolling quantile remains pinned at $q \equiv 1.000$ all year, whereas weekly ACI updates allow gentle post-winter relaxation that increases spring capture at $0.57$--$0.60\%$ pooled FPR (daylight FPR $\approx 2.1\times$ higher because nighttime alerts are zero; Table~\ref{tab:causal_dso} and Supplementary Table~S8). Pre-onset alerts firing 1--2\,h before initial daily export occur on only $1.9$--$3.7\%$ of event feeder-days, framing Stage~2 for prospective daily/weekly operational screening rather than sub-daily control.
+\end{enumerate}
+
+\begin{landscape}
+\begin{table}[p]
+\centering
+\caption{\textbf{Canonical 30-feature Stage-1 $\to$ Stage-2 weekly-batch replay across all 15 pipelines at $K = 20$ ($n = 49$ unseen High-PV candidates across 43 substations; full 33-row $B = 10{,}000$ Holm-adjusted inference table in Supplementary Table~S13).}}
+\label{tab:causal_dso}
+\small
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+ & & S1 Full & Worst & Cons.\ & Cons.\ & Cons.\ FA & Cons.\ & Cons.\ & Nom.\ & Nom.\ \\
+Pipeline (Locked Top-$20$ at $T_0$) & S1 Hits & Cap.\ (\%) & P99 (kW) & FPR (\%) & Cap.\ (\%) & Mean (d/yr) & P90 (d/yr) & Tot.\ FA (d) & Cap.\ (\%) & Tot.\ FA (d) \\
+\midrule
+\csname @@input\endcsname "generated_tables_v33/table3_v33_primary_rows.tex"
+\bottomrule
+\end{tabular}}
+\par\vspace{4pt}
+\begin{minipage}{\linewidth}
+\footnotesize
+\textbf{Definitions:} S1 Hits = overlap with top-20 true frequency (Ep.A) / P99 export (Ep.B) feeders; S1 Full Cap.\ = Year-2 event hours ($61{,}397$\,h) captured in Stage 1; Worst P99 = highest unmonitored feeder-head 99th-percentile export (kW); Cons.\ / Nom.\ denote conservative ($\alpha_{\text{nom}}=0.005$ with finite-sample ceiling) and nominal ($\alpha_{\text{nom}}=1.0\%$) weekly Adaptive Conformal Inference across the 351-day post-warmup window ($58{,}375$\,h). Four-cell $(1,0)$ cross-cell (PV+HU tree list $+$ Bilinear $\mathrm{S_0}$ scorer), Shapley attribution, and three-scope $B=10{,}000$ Holm-adjusted CIs are parameterized in Supplementary Table~S13 and main-text macros.
+\end{minipage}
+\end{table}
+\end{landscape}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Stage-2 threshold-free discrimination (AUROC, AUPRC), operational baselines (daylight climatology, astronomical clear-sky and NWP-scaled persistence, causal feeder-local OLS regression, and 1-h lag bound), and ex-post pooled versus per-feeder matched-FPR diagnostics on the fixed bilinear $\mathrm{S_0}$ Top-20 shortlist (30-feature matrix, 351\,d post-warmup).}}
+\label{tab:stage2_diag}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Scorer / Threshold Regime & AUROC & AUPRC & Rec.@0.6\% & FPR (\%) & Night FP (h) & Cap.\ (\%) & FA Mean & P90 (d) & Tot.\ FA (d) \\
+\midrule
+\csname @@input\endcsname "generated_tables_v33/table4_v33_stage2_diag_rows.tex"
+\bottomrule
+\end{tabular}}
+\par\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+All persistence and local regression baselines accumulate Year-2 target telemetry causally starting \texttt{2024-04-01 00:00 UTC} with zero Year-1 target access; strict post-4-week evaluation ($w \ge 4$, 337\,d) preserves identical ordering. The daylight climatology masks non-negative historical means strictly to $I_{\text{GHI}}>0$, eliminating nighttime false positives (0\,h). Ex-post static-threshold matching compares cohort-pooled $0.60\%$ and $1.00\%$ FPR against feeder-specific oracle $0.60\%$ FPR calibration. Valid-day sensitivity ($\ge 1$--$24$\,h/day) appears in Supplementary Table~S16.
+\end{minipage}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Cross-budget dominance across meter pools $K \in \{8, 12, 16, 20, 24, 28\}$ under the fixed bilinear $\mathrm{S_0}$ Stage-2 scorer (Year-2 High-PV $n=49$ cohort across 43 substations; $B=2{,}000$ inside-pool substation re-ranking bootstrap vs.\ installed PV capacity ranking).}}
+\label{tab:cross_budget}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}rlrrrrrrr@{}}
+\toprule
+$K$ & Placement Rule & S1 Cap.\ (\%) & Worst P99 (kW) & Cons.\ Cap.\ (\%) & FA Mean & Tot.\ FA (d) & Weak Dom.\ (\%) & Strict Dom.\ (\%) \\
+\midrule
+\csname @@input\endcsname "generated_tables_v33/table5_v33_cross_budget_rows.tex"
+\bottomrule
+\end{tabular}}
+\par\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+The severity-weighted composite ranker $T_0$ weighted (25/75), with weights $(w_f=0.25, w_{\mathrm{P99}}=0.75)$ pre-locked on Year-1 five-fold LSO cross-validation (min--max normalization recomputed strictly inside each candidate pool), achieves \vTZeroDomMin--\vTZeroDomMax\% weak three-metric dominance over installed PV capacity across $K=8$--$24$, before tapering to \vTZeroDomKTwoEight\% at $K=28$ (total FA days \vKTwoEightTZeroFa\ vs.\ \vKTwoEightPvFa). Complementary High-PV PV+HU scorer rows and Moderate-PV / disjoint-substation cohorts appear in Supplementary Tables~S15A--S15B.
+\end{minipage}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Conditional engineering guidance for staged LV monitoring prioritisation and prospective Stage-2 operational screening (30-feature canonical pipeline across High-PV 49, overlapping-support Res194 five-fold, and swapped-year replicates).}}
+\label{tab:decision_guide}
+\scriptsize
+\resizebox{\textwidth}{!}{\begin{tabular}{p{2.7cm}p{3.2cm}p{5.5cm}p{4.8cm}}
+\toprule
+Operator Priority & Recommended Option & Replicated Evidence (Hi-49, Res194 5-Fold, Y1 Swap) & Failure Boundaries \& Caveats \\
+\midrule
+\textbf{Per-household export frequency} ($\le -1.0$\,kW\,HU$^{-1}$) & PV density ($C_{\text{PV}}/N_{\text{HU}}$) or bilinear linear ($\mathrm{S_0}$) placement & Matches residual trees within $<1$\,pp under extrapolation ($29.01$--$29.58\%$ vs.\ $30.47\%$), within $0.1$\,pp in-support on Res194, and wins on swapped Year~1; $0.01$\,s CPU fit. & Leaves higher unmonitored feeder-head P99 ($78.9$--$89.6$\,kW on Hi-49); TOST $\pm 2$\,pp equivalence fails across 43 substations (\vTostAPvHu, \vTostBSZero); plain or 24-feature additive linear models fail without $C_{\text{PV}}\cdot I_{\text{GHI}}$. \\
+\midrule
+\textbf{Joint frequency + feeder-head export} ($K = 8$--$24$) & Pre-locked $T_0$ weighted composite (25/75, Y1 CV-locked) & Weakly dominates installed PV capacity in \textbf{\vTZeroDomMin--\vTZeroDomMax\%} of substation re-ranking draws across $K=8$--$24$ ($K=20$: $64.7$ vs.\ $67.8$\,kW, $24.85\%$ vs.\ $22.18\%$, $275$ vs.\ $318$ FA days; confirmed on non-saturated Res194 $K=20, 40$). & Degrades at large budget $K=28$ (\vTZeroDomKTwoEight\% dominance, FA \vKTwoEightTZeroFa\ vs.\ \vKTwoEightPvFa\,d) and reverses on the Moderate-PV disjoint-substation subgroup ($n=31$), where PV capacity ranking halves worst unmonitored P99 at $K=16$. \\
+\midrule
+\textbf{Prospective Stage-2 operational screening} & Bilinear $\mathrm{S_0}$ or PV+HU / Full-env.\ 30F tree residual $+$ weekly ACI feedback & Automated weekly telemetry upload keeps pooled FPR at $0.57$--$0.60\%$, outpacing daylight climatology (\vClimCap\%, \vClimFaDays\,d), astronomical clear-sky (\vClrSkyCap\%), NWP-scaled 24-h persistence (\vNwpPersCap\%), and causal local OLS (\vOlsCap\%, \vOlsFaDays\,d); robust to 15--25\% GHI noise. & Archived 1--3\,h ICON-D2 weather serves as a near-nowcast upper bound; 1--2\,h pre-onset alerts occur on only $1.9$--$3.7\%$ of event days; residual FA tail savings reverse under swapped-year evaluation and vanish if PV upgrades go unrecorded in the registry. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Registry staleness sensitivity across recorded step updates}
+On $n = 23$ feeders with recorded PV-registry step updates across 21 unseen substations ($\ge 15$\,kW PV addition, $37{,}164$ post-step hours with $I_{\text{GHI}} \ge 300$\,W\,m$^{-2}$, canonical 30F feature set; Fig.~\ref{fig:exp4_shapley}, Supplementary Table~S17), pre-step placebo difference-in-differences tests comparing adjacent 30-day windows ($[-60, -30)$ vs.\ $[-30, 0)$\,d) against 51 PV-invariant control feeders showed no significant pre-trend ($-1.12$ to $+2.42$\,kW across all six models, unadjusted $P = 0.128$--$0.770$). Updating frozen pre-step PV capacity lowers PV+HU 30F RMSE by \textbf{\vExpFourPvaUpdDelta\,kW} ($17.93 \to 13.13$\,kW; unadjusted 95\% CI $[-8.60, -0.05]$, raw $P = 0.047$, Holm-adjusted $P = \vExpFourPvaPHolm$) and Full-env.\ 30F by \textbf{\vExpFourFeUpdDelta\,kW} ($18.23 \to 13.55$\,kW; CI $[-8.59, +0.17]$, raw $P = 0.057$, Holm $P = 0.285$). Once GBDT or bilinear physics interactions are present (Direct 30F $\to$ PV+HU 30F), Shapley decomposition assigns $-4.24$\,kW to registry freshness versus $+0.04$\,kW to tree architecture ($P = 0.110$), whereas removing $C_{\text{PV}} \cdot I_{\text{GHI}}$ in additive 24F linear leaves a $-8.55$\,kW bilinear gap (raw $P = 0.036$, Holm $P = 0.252$; all seven simultaneous contrasts yield $P_{\text{Holm}} \ge 0.252$). Administrative lags of 30--365\,d expose $8.7$--$83.6\%$ of high-irradiance hours to stale capacity, degrading PV+HU 30F to $16.70$\,kW at 365\,d (Fig.~\ref{fig:exp4_shapley}c--d).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures_v33/fig6_v33_unified_exp4_staleness.pdf}
+\caption{\textbf{Experiment~4 canonical 30-feature registry-step staleness counterfactual ($P_{\text{mean}}$, $n = 23$ step-update feeders across 21 unseen substations, $37{,}164$ hours with $I_{\text{GHI}} \ge 300$\,W\,m$^{-2}$; Supplementary Table~S17).} \textbf{a} Frozen pre-step versus updated (0\,d) RMSE across additive 24F linear, Direct 30F, PV+HU 30F, and Full-env.\ 30F models. \textbf{b} Holm-adjusted 95\% substation-clustered bootstrap CIs ($B = 10{,}000$, $n = 21$) and Shapley decomposition. \textbf{c} Simulated administrative delay (0--365\,d) and $\pm 15\%$ PV nameplate noise. \textbf{d} Post-step high-irradiance hours exposed to stale PV capacity alongside 30-day pre-step placebo DiD.}
+\label{fig:exp4_shapley}
+\end{figure}
+
+\section{Discussion}
+\label{sec:discussion}
+
+Treating staged meter placement and post-installation operational screening as a coupled chronological system clarifies why continuous regression accuracy, top-$K$ placement quality, and rolling-threshold alert behavior diverge. First, our 3-feature and 24-feature additive linear ablations alongside five-fold overlapping-support (Res194) cross-validation reconcile this study with Treutlein et al.~\cite{treutlein2025pseudo}: additive linear regression without the bilinear $C_{\text{PV}}\cdot I_{\text{GHI}}$ interaction loses severely to GBDTs even with all 24 covariates (\vAddTwoFourRmse\ vs.\ \vDirRmse\,kW under extrapolation), and nonlinear trees indeed outperform even bilinear $\mathrm{S_0}$ on continuous $P_{\min}$ RMSE when training and test PV support overlap ($8.6\text{--}8.8$ vs.\ $10.0$\,kW on Res194). Yet for \emph{fixed-budget top-$K$ placement}, simple PV density and two-term bilinear physics match residual GBDTs within $< 1$\,pp under extrapolation, within $0.1$\,pp in-support across 116 substations, and outperform residual GBDTs on the swapped weather year. Thus, for DSOs prioritising which unmonitored circuits to instrument first, complex nonlinear learners yield negligible placement leverage over two-term bilinear physics or PV-density rules, whereas keeping asset registries current ($\vExpFourPvaUpdDelta$\,kW upon update, unadjusted $P = 0.047$, Shapley $-4.24$\,kW vs.\ $+0.04$\,kW model architecture, Holm-adjusted $P = \vExpFourPvaPHolm$; Supplementary Table~S17) and matching the multi-objective trade-off directly matter far more.
+
+Second, formalizing the two-objective trade-off resolves the fragility of ad-hoc hybrid merges across $K = 8$--$24$, while revealing clear outer scope boundaries. Fixed-ratio capacity reserves ($50\%$ and $75\%$) depend sensitively on rank cutoffs around individual extreme feeders (such as Feeder~101 at $89.6$\,kW), whereas Year-1 cross-validated weighted scalarization ($T_0$ weighted 25/75) eliminates brittle rank cliffs and achieves \vTZeroDomMin--\vTZeroDomMax\% substation-bootstrap weak Pareto dominance over installed-PV ranking across $K = 8$--$24$ without ex-post tuning. At the same time, two transparent boundaries constrain deployment: at large meter pools ($K = 28$), weighted composite dominance tapers to \vTZeroDomKTwoEight\% (with more false-alarm days, \vKTwoEightTZeroFa\ vs.\ \vKTwoEightPvFa), and on the Moderate-PV disjoint-substation subgroup ($n = 31$), installed PV capacity ranking already halves worst unmonitored P99 at $K = 16$ ($19.6$ vs.\ $45.6$\,kW).
+
+Third, our Stage-2 baselines sharpen what telemetry and weather inputs actually contribute in prospective weekly operational screening. True astronomical clear-sky 24-h persistence ($I_{\text{clr},t}/I_{\text{clr},t-24}$, zero NWP) captures only \vClrSkyCap\% of events, showing that cloud transients rather than clear-sky solar geometry govern residual variance. NWP irradiance-scaled 24-h persistence improves to \vNwpPersCap\%, and causal feeder-local OLS regression fitted strictly post-installation reaches \vOlsCap\% capture (AUROC \vOlsAuroc) at the cost of \vOlsFaDays\ false-alarm days, whereas weather-conditioned bilinear $\mathrm{S_0}$ and tree residuals maintain $0.57$--$0.60\%$ pooled FPR while cutting non-event alert volume to \vFeFixFaDays--\vLinFaDays\,d and tolerating 15--25\% GHI noise. Meanwhile, conservative weekly rolling-quantile calibration provides no finite-sample coverage guarantee (collapsing to the two-week buffer maximum at $\alpha = 0.005$), pooled static-FPR calibration distorts P90 tails via heavy-tail concentration onto Feeder~104 unless calibrated per feeder, and Year-2 residual false-alarm P90 reductions remain year-sensitive under swapped-year testing.
+
+Four limitations remain. First, FeederBW v1.1 originates from one pre-screened German DSO over two years \cite{treutlein2026feederbw}; although Res194 five-fold LSO, Moderate-PV disjoint-substation checks, and swapped-year confirmation strengthen internal validity, multi-DSO external verification is essential. Second, three-phase $|P|$ misses 30.43\% of top-5\% $I_{\max}$ hours (retargeting trees directly to raw $I_{\max}$ drops reverse-flow capture to 35.7\%) and omits feeder ampacity, transformer kVA ratings, and full three-phase voltages needed for EN~50160 voltage compliance \cite{en50160,vde4105}. Third, archived 1--3\,h ICON-D2 weather omits issuance timestamps and serves as a near-nowcast NWP upper bound, restricting findings to prospective daily/weekly screening under automated telemetry uploads rather than sub-daily control. Fourth, bootstrap CIs condition on single deterministic Year-1 fits (audited independently across 20 seeds in Supplementary Table~S20), and inverter reactive power or battery state-of-charge curtailment remain unmodeled beyond static nameplate sensitivity.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Across a deterministic leave-substation-out audit of 200 German LV feeders (121 substations; 194 residential circuits) spanning high-PV extrapolation, overlapping-support five-fold cross-validation, and swapped-year confirmation, three engineering conclusions hold within single-DSO active-power bounds: (i) expanding additive linear regression from 3 to 24 covariates leaves unseen-substation error virtually unchanged (\vPlainLRRmse\ vs.\ \vAddTwoFourRmse\,kW), whereas the single bilinear PV--irradiance interaction captures \vRecFromAddPct\% of the improvement to tree residuals (\vPvaRmse\,kW), and simple PV-density and bilinear rules match tree placement within $< 1$\,pp under extrapolation and $0.1$\,pp in-support; (ii) a Year-1 cross-validated weighted composite ranker weakly Pareto-dominates installed-PV ranking in \vTZeroDomMin--\vTZeroDomMax\% of substation bootstrap draws across budgets $K = 8$--$24$ before tapering to \vTZeroDomKTwoEight\% at $K = 28$ and reversing on Moderate-PV disjoint substations; and (iii) in prospective weekly ACI screening under automated telemetry upload, weather-conditioned models maintain 0.57--0.60\% pooled FPR while outpacing daylight climatology, astronomical clear-sky persistence, NWP-scaled 24-h persistence, and causal local OLS false-alarm volume, whereas stale PV registries dominate post-upgrade prediction degradation.
+
+\FloatBarrier
+\section*{CRediT authorship contribution statement}
+\textbf{Yi Wang:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The author declares that he has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+During the preparation of this work, the author used large language model assistants to assist with manuscript language polishing, LaTeX formatting, and scripting assistance. All empirical computations, deterministic LightGBM fits, bootstrap confidence intervals, and tables were executed and verified locally on checksum-verified FeederBW v1.1 archives. After using these tools, the author reviewed and edited the content as needed and takes full responsibility for the content of the publication.
+
+\section*{Data availability}
+\textbf{Raw data:} FeederBW v1.1 and v1.0 archives ($7.96$\,GiB total, CC-BY-4.0) are publicly available on Zenodo at \href{https://doi.org/10.5281/zenodo.19550073}{\texttt{10.5281/zenodo.19550073}} (v1.1 \cite{treutlein2026feederbw_v11}) and \href{https://doi.org/10.5281/zenodo.17831177}{\texttt{10.5281/zenodo.17831177}} (v1.0 \cite{treutlein2025feederbw_zenodo}). \textbf{Derived panel:} Reconstructed deterministically via the repository panel-builder script (not redistributed due to size). \textbf{Canonical output suite:} All 36 deterministic CSV tables and their verified MD5 manifest (Supplementary Table~S21) are archived in the public repository below.
+
+\section*{Code availability}
+All deterministic analysis scripts (\texttt{17\_run\_v33\_canonical.py}, \texttt{18\_run\_v33\_confirmations\_and\_\allowbreak exp4.py}), LaTeX table and figure generators, 36 canonical CSV tables with MD5 manifest, pinned software environment lock, and automated consistency verifier (\texttt{verify\_all\_v33.py}) are archived under the MIT License at \href{https://github.com/jeff-1980/P09}{https://github.com/jeff-1980/P09} (release \texttt{v33.0}).
+
+\section*{Acknowledgements}
+The author thanks the FeederBW team at Karlsruhe Institute of Technology and Netze BW GmbH for releasing the open FeederBW v1.1 dataset.
+
+\section*{Funding}
+This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\section*{Appendix A. Supplementary data}
+Supplementary data to this article (\texttt{Supplementary\_Information\_v33\_SEGAN.pdf}) contains Supplementary Notes~1--5 (feature dictionary, model-arm crosswalk, evaluation protocols, statistical/multiplicity families, and alignment/forensic audits) and Supplementary Tables~S1A--S23.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references_v33}
+
+\end{document}
