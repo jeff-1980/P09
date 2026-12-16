@@ -1,0 +1,4 @@
+block_length,n_blocks,last_block_extra_days,contrast_cap,prim_cap_ci_lo,prim_cap_ci_hi,contrast_p90,fixed_s0_p90_ci_lo,fixed_s0_p90_ci_hi
+7-day,50,1,PV_Add_30F (Own) vs Rule_PV_kW + Linear (pp),7.399983418330101,9.137531158634625,Fixed S0: PV_Add_30F vs Linear S0 P90 FA (d/yr),-16.11868874387438,1.7634873173648011
+14-day,25,1,PV_Add_30F (Own) vs Rule_PV_kW + Linear (pp),7.225003992275469,9.212286787677401,Fixed S0: PV_Add_30F vs Linear S0 P90 FA (d/yr),-12.857824654929352,1.5327363639702847
+28-day,12,15,PV_Add_30F (Own) vs Rule_PV_kW + Linear (pp),6.816051768429359,9.339977222279824,Fixed S0: PV_Add_30F vs Linear S0 P90 FA (d/yr),-10.473378719642268,0.0

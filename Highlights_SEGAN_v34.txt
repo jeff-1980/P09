@@ -1,0 +1,5 @@
+Bilinear solar interaction closes 95% of additive linear-to-tree error gap
+Simple photovoltaic-density rules match tree placement within 1 percent
+Severity-weighted ranking beats capacity ranking across 8 to 24 meters
+Daylight-gated weekly conformal screening cuts non-event false-alarm days
+Stale photovoltaic registries drive post-upgrade feeder error shifts

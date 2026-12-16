@@ -1,0 +1,808 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=1.9cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{pdflscape}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{caption}
+\usepackage{placeins}
+\captionsetup[table]{font=small,labelfont=bf,labelsep=space,name={Supplementary Table}}
+
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theHtable}{\thetable}
+\setcounter{table}{0}
+\emergencystretch=2.0em
+\setlength{\LTcapwidth}{\linewidth}
+
+\title{\textbf{Supplementary Information}\\[0.4em]
+\large Quantifying Reverse-Flow Frequency, Feeder-Head Export, and False-Alarm Trade-Offs Under Fixed Meter Budgets in High-Photovoltaic Low-Voltage Grids}
+
+\author{Yi Wang \\ \small College of Engineering, Lishui University, Lishui 323000, Zhejiang, China}
+\date{}
+
+\begin{document}
+\maketitle
+\IfFileExists{generated_tables_v34/v34_scalars.tex}{\input{generated_tables_v34/v34_scalars}}{}
+
+\noindent\textbf{Contents:} Supplementary Notes~1--5 (feature dictionary, model-arm crosswalk, protocol details, metric and bootstrap/subsampling formulas, and protocol harmonisation/multiplicity log) and Supplementary Tables~S1A--S23 (including daylight-gated three-scorer ACI vs.\ RollingQuantile Table~S8, per-feeder and 18-substation clustered sign-test attribution Tables~S11A--S11C, shared $B=10{,}000$ Holm+HD-P90 Table~S13, time/DST \& $N=194/200$ Spearman Table~S14, $T_0$ cross-budget Tables~S15A--S15B with deduplicated 80\% substation subsampling, canonical 30-feature Experiment~4 Table~S17 with out-of-fold LSO placebo DiD, 15-member same-scorer TOST \& 20-seed range Table~S18, Res194 five-fold \& daylight-gated swapped-year confirmation Tables~S19A--S19C, Stage-1 \& Ridge standardization ablations Table~S20, 38-CSV MD5 manifest Table~S21, block-length/non-censored Year-1 pre-lock/Year-2 weight sweep/NWP-noise Table~S22, and multi-endpoint $I_{\max}/S$/50-substation cancellation Table~S23).
+
+\section*{Supplementary Note 1: Complete 30-Feature Canonical and 37-Feature Sensitivity Dictionary}
+All gradient-boosted decision tree (GBDT) models in this study use identical deterministic LightGBM hyperparameters (\texttt{n\_estimators=200}, \texttt{learning\_rate=0.06}, \texttt{num\_leaves=31}, \texttt{subsample\_for\_bin=100000}, \texttt{deterministic=True}, \texttt{force\_row\_wise=True}, \texttt{num\_threads=4}, \texttt{random\_state=42}) on either the canonical 30-feature matrix (excluding the seven BDEW commercial energy columns \texttt{g0}--\texttt{g6} whose upstream metering window is undocumented in FeederBW v1.1 \cite{treutlein2026feederbw}) or the 37-feature sensitivity matrix (\texttt{30F} $+$ 7 BDEW columns):
+\begin{itemize}\sloppy
+\item \textbf{Calendar \& Weather (\texttt{CAL\_WEATHER}, 11 columns; from \texttt{weather\_data.parquet}):} \texttt{hour\_sin}, \texttt{hour\_cos}, \texttt{dow\_sin}, \texttt{dow\_cos}, \texttt{doy\_sin}, \texttt{doy\_cos}, \texttt{is\_weekend} (binary), \texttt{temp\_c} ($T_{\text{air}}$, $^\circ$C), \texttt{irr\_wm2} ($I_{\text{GHI}} = \max(I_{\text{dir}}, 0) + \max(I_{\text{diff}}, 0)$, W\,m$^{-2}$), \texttt{hdd} ($\max(15.0 - T_{\text{air}}, 0)$, K), \texttt{cdd} ($\max(T_{\text{air}} - 22.0, 0)$, K).
+\item \textbf{Core Static DER Registry (\texttt{DER\_STATIC}, 9 columns; backward \texttt{merge\_asof} from \texttt{feeder\_metadata.csv}):} \texttt{housing\_\allowbreak units\_count} ($N_{\text{HU}}$, count), \texttt{industry\_and\_\allowbreak commerce\_count} (count), \texttt{PV\_systems\_kW} ($C_{\text{PV}}$, kW), \texttt{heat\_pumps\_kW} ($C_{\text{HP}}$, kW), \texttt{storage\_\allowbreak heaters\_kW} ($C_{\text{SH}}$, kW), \texttt{electric\_\allowbreak heaters\_kW} ($C_{\text{EH}}$, direct electric heaters, kW), \texttt{EV\_chargers\_kW} (kW), \texttt{batteries\_kW} (kW), \texttt{chp\_kW} (kW).
+\item \textbf{Auxiliary DSO Thermal/Load Ratings (\texttt{EXTRA\_\allowbreak DSO\_COLS}, 4 columns; from \texttt{feeder\_\allowbreak metadata.csv}):} \texttt{hot\_water\_\allowbreak tanks\_kW} (kW), \texttt{flow-type\_\allowbreak heaters\_kW} (kW), \texttt{public\_\allowbreak lighting\_kW} (kW), \texttt{other\_\allowbreak consumers\_kW} (kW).
+\item \textbf{Engineered Physics Features (\texttt{PHYS\_INTER}, 6 columns; 4 bilinear DER--weather interactions $+$ 2 density ratios):} \texttt{pv\_x\_irr} ($C_{\text{PV}} I_{\text{GHI}}/1000$, kW), \texttt{hp\_x\_hdd} ($C_{\text{HP}} \text{HDD}$, kW\,K), \texttt{sh\_x\_hdd} ($C_{\text{SH}} \text{HDD}$, kW\,K), \texttt{therm\_x\_hdd} ($(C_{\text{HP}} + C_{\text{SH}} + C_{\text{EH}}) \text{HDD}$, kW\,K), \texttt{pv\_per\_hu} ($C_{\text{PV}} / \max(N_{\text{HU}}, 1)$, kW\,HU$^{-1}$), \texttt{hp\_per\_hu} ($C_{\text{HP}} / \max(N_{\text{HU}}, 1)$, kW\,HU$^{-1}$).
+\item \textbf{BDEW Commercial Standard Load Profiles (\texttt{BDEW\_G\_COLS}, 7 columns; excluded from canonical \texttt{30F}, retained in \texttt{37F} sensitivity checks and \texttt{B1\_31F}):} \texttt{g0\_general\_\allowbreak kWh}, \texttt{g1\_workdays\_\allowbreak kWh}, \texttt{g2\_evening\_\allowbreak kWh}, \texttt{g3\_continuous\_\allowbreak kWh}, \texttt{g4\_shop\_\allowbreak hairdresser\_kWh}, \texttt{g5\_bakery\_\allowbreak kWh}, \texttt{g6\_weekend\_\allowbreak kWh} (annual kWh).
+\end{itemize}
+\noindent\textbf{Explicit 30F vs.\ 37F Scope Map:} Primary 30-feature results appear in Main Tables~2--6, Main Figs.~1--6, and Supplementary Tables~S8, S11A--S11C, S12 (\texttt{30F} rows), S13, S14, S15A--S15B, S16, S17, S18, S19A--S19C, S20, S21, S22, and S23. Targeted 37-feature decomposition and co-subsampling sensitivity checks appear in Main Fig.~3b--d and Supplementary Tables~S3--S7, S9--S10, and \texttt{37F} rows of Table~S12.
+
+\section*{Supplementary Note 2: Model-Arm and Identifier Crosswalk}
+\begin{itemize}\sloppy
+\item \textbf{Zero-model DSO registry rules:} \texttt{Rule\_PV\_kW} ranks candidates by descending $C_{\text{PV}}(T_0)$; \texttt{Rule\_PV\_per\_HU} ranks candidates by descending $C_{\text{PV}}(T_0)/\max(N_{\text{HU}}(T_0), 1)$; exploratory battery-adjusted rule \texttt{Rule\_PV\_\allowbreak minus\_\allowbreak HalfBat\_\allowbreak per\_HU} ranks by $(C_{\text{PV}}(T_0) - 0.5\,C_{\text{bat}}(T_0))/\max(N_{\text{HU}}(T_0), 1)$. Tie-breaking throughout Stage~1 sorts deterministically by \texttt{(-score, +feeder\_id)}.
+\item \textbf{Linear physical models (unscaled Ridge \cite{hoerl1970ridge}, $\lambda = 10.0$, $\hat{r}_{\text{GBDT}} \equiv 0$):} \texttt{Plain\_LR} fits the 3-feature additive baseline $(C_{\text{PV}}, I_{\text{GHI}}, N_{\text{HU}})$ without bilinear interaction; \texttt{Additive\_LR\_24F} fits all 24 non-interaction features (\texttt{CAL\_WEATHER} $+$ \texttt{DER\_STATIC} $+$ \texttt{EXTRA\_DSO\_COLS}, excluding \texttt{PHYS\_INTER}); \texttt{S0\_PV\_HU} (alias \texttt{Linear\_S0}) fits $(C_{\text{PV}}I_{\text{GHI}}/1000, N_{\text{HU}})$, yielding $\hat{P}_{\min} = \vSZeroBetaZero\ \vSZeroBetaOne\,(C_{\text{PV}}I_{\text{GHI}}/1000) + \vSZeroBetaFour\,N_{\text{HU}}$\,kW on Year-1 Low-PV training data ($<0.0002$\,kW difference across unscaled Ridge $\lambda=10$, OLS $\lambda=0$, and standardized Ridge $\lambda=10$; Table~S20); \texttt{S0\_PV\_Bat\_HU} extends \texttt{S0\_PV\_HU} with \texttt{batteries\_kW} ($C_{\text{bat}}$) and \texttt{bat\_x\_irr} ($C_{\text{bat}}I_{\text{GHI}}/1000$, testing unmeasured state-of-charge saturation against nameplate kW); \texttt{S0\_Full} (alias \texttt{S0\_Envelope\_\allowbreak Only}) fits all four physical interaction terms in Main Eq.~(1). On Table~S5 cold-weather sensitivity, negative quadratic HDD slope reflects declining marginal heat-pump import per kelvin once compressors reach peak winter duty.
+\item \textbf{Equal-feature GBDT and residual-GBDT arms:} \texttt{Direct\_30F} / \texttt{Direct\_37F} set $\hat{Y}_{\text{lin}} \equiv 0$; \texttt{PV\_Add\_30F} / \texttt{PV\_Add\_37F} residualize on \texttt{S0\_PV\_HU}; \texttt{Full\_Env\_30F} / \texttt{Full\_Env\_37F} residualize on \texttt{S0\_Full}.
+\item \textbf{Multi-objective Stage-1 rankers and hybrids:} \texttt{T0\_Weighted\_\allowbreak 25f\_75p99} combines min--max normalized $\tilde{F}_f(T_0)$ (weight $w_f=0.25$) and $\tilde{E}_{99,f}(T_0)$ ($1-w_f=0.75$) derived from Year-1 $\mathrm{S_0}$ predictions (audited across censored raw Low-PV, non-censored Low-PV Q90 solar tail, Year-1 \texttt{Res194} five-fold LSO CV, and full Year-2 $w_f \in [0,1]$ in Table~S22); \texttt{T0\_Rank\_\allowbreak 25f\_75p99} replaces min--max scaling with within-pool percentile ranks; \texttt{T0\_PredP99\_Only} sets $w_f=0$ (0/100 ablation); \texttt{Hybrid\_\{25,50,75\}cap\_*} reserves $K_{\text{cap}} = \text{round}(\rho_{\text{cap}} K)$ slots by descending $C_{\text{PV}}(T_0)$ and fills remaining slots by secondary ranker.
+\item \textbf{Architectural ablation aliases (Tables~S3, S5, S6):} \texttt{B1\_31F} (alias \texttt{B1\_Treutlein\_Meta\_LGBM}) is the 31-feature direct GBDT benchmark \cite{treutlein2025pseudo} (zero \texttt{PHYS\_INTER}); \texttt{B0\_Additive\_PV\_Tree} is 26-feature additive PV-residual tree; \texttt{B2\_LinearTree\_LGBM} enables \texttt{linear\_tree=True}; \texttt{A1\_AsOfDER} (20 base features); \texttt{A2\_Physics\_Interaction} (26 features without residualization); \texttt{A3\_Unscaled} (26 features residualized on \texttt{S0\_Full}); \texttt{A3\_Unscaled\_PlusG} (37 features, identical to \texttt{Full\_Env\_37F}).
+\end{itemize}
+
+\section*{Supplementary Note 3: Evaluation Protocols, Daylight Gating, and Weekly-Batch Rules}
+\begin{itemize}\sloppy
+\item \textbf{Regression and natural-experiment protocols (\texttt{P0}--\texttt{P3b}, \texttt{Exp4}, Tables~S2--S3, S17):} \texttt{P0\_WithinFeeder\_Y1toY2} (same-feeder Y1$\to$Y2 across 194 residential feeders); \texttt{P1\_SubstationCV\_5Fold} (5-fold LSO across 116 substations); \texttt{P2a\_HighPV\_LSO} (86 Low-PV $\to$ 49 High-PV); \texttt{P2b\_HighHP\_LSO} (85 Low-HP $\to$ 49 High-HP across 37 substations); \texttt{P3a\_Seasonal\_SameFeeder} and \texttt{P3b\_Seasonal\_UnseenSub} (Oct--Mar $\to$ May--Aug, $1{,}141{,}218$ test rows); and \texttt{Exp4\_PVStep\_LSO} ($n=23$ step-update feeders across 21 unseen substations trained on 159 feeders across 95 non-focal substations, paired with 51 PV-invariant control feeders across 37 substations via 5-fold LSO out-of-fold predictions).
+\item \textbf{Moderate-PV threshold pairing and retargeted cutoffs:} Unified comparison evaluates High-PV 49, Moderate-PV 48, and its disjoint-substation subgroup (\texttt{ModPV\_DisjointSub}, $n=31$) at Stage-1 cutoff $\ge 0.50$\,kW\,HU$^{-1}$ and event threshold $P_{\min}/N_{\text{HU}} \le -1.0$\,kW\,HU$^{-1}$, alongside Moderate-PV native $-0.5$\,kW\,HU$^{-1}$ stress tests (\texttt{v34\_modpv48\_cross\_budget.csv}). High-PV 49 Stage-1 retargeting covers 60-min $P_{\text{mean}}$, top-5\% $I_{\max}$, reverse-export top-5\% $I_{\max}$, and top-5\% $S$ (Table~S23).
+\item \textbf{Uniform physical daylight gating and weekly-batch FIFO rules:} Across the entire two-year \texttt{Res194} archive, $0$ of $140{,}102$ Ep.A reverse-flow hours occur when $I_{\text{GHI}} \le 0$. All Stage-2 scorers enforce physical daylight gating ($I_{\text{GHI},f,t} > 0$ for weather/NWP-informed scorers; deterministic astronomical $I_{\text{clr},t} > 0$ at $48.5^\circ\text{N}, 9.0^\circ\text{E}$ for zero-NWP persistence), yielding strictly $0$\,h nighttime false positives across every scorer in both Year~2 and Year~1. The 24-h circular buffer $\mathcal{B}_{f,w}$ stores the latest $\le 336$ observed negative-class ($y=0$) scores from valid hours (so a 24-h FPR of $\approx 0.58\%$ corresponds to $\approx 1.24\%$ daylight FPR, both reported in Main Table~4 and Table~S8); if $n_{\text{neg},w}=0$, $\alpha_{f,w+1}=\alpha_{f,w}$ holds unchanged. In 14-day block bootstrap resampling over the 351 post-warmup days, 25 calendar blocks are formed (24 blocks of 14\,d plus 1 remainder day on block 24; 7-d uses 50 blocks $+1$\,d; 28-d uses 12 blocks $+15$\,d; Table~S22).
+\end{itemize}
+
+\section*{Supplementary Note 4: Metric Formulas, Shared-Stream Bootstrap, Deduplicated Subsampling, and Placebo DiD}
+\begin{itemize}\sloppy
+\item \textbf{Peak-P95 RMSE mask:} Let $q_{0.95}$ denote the 95th percentile of $|Y_{f,t}|$ in a test split; $\text{Peak-P95 RMSE} = \sqrt{|\mathcal{H}_{95}|^{-1}\sum_{(f,t)\in\mathcal{H}_{95}}(Y_{f,t}-\hat{Y}_{f,t})^2}$ over $\mathcal{H}_{95}=\{(f,t):|Y_{f,t}|\ge q_{0.95}\}$.
+\item \textbf{Valid-day, false-alarm-day, and Harrell--Davis P90 formulas:} Over the 351-day post-warmup window (2024-04-15 to 2025-03-31), a UTC calendar day $d$ is valid if $\ge 1$ retained hour exists ($D_f \le 351$), and is a false-alarm day if $\sum_{t\in d} y_{f,t} = 0$ and $\sum_{t\in d} \mathbb{I}[s_{f,t} \ge \tau_{f,w(t)}] \ge 1$ ($F_f$). Annualized feeder rate is $R_f = 365 F_f / D_f$; cohort mean is $365 (\sum F_f)/(\sum D_f)$; cross-feeder P90 uses linear percentile (\texttt{np.percentile(..., 90)}) alongside the smooth Harrell--Davis P90 estimator \cite{harrell1982quantile}. Probabilistic calibration Brier Skill Score decompositions in Table~S6 follow \cite{brier1950verification,murphy1973partition}.
+\item \textbf{Shared-stream three-scope bootstrap ($B = 10{,}000$) and deduplicated 80\% substation subsampling \cite{field2007cluster,cameron2008cluster}:} Both Table~S13 (33 contrasts + HD-P90) and Table~S18 (15 same-scorer contrasts + TOST $\pm 2.0$\,pp \cite{schuirmann1987tost}) share one identical RNG draw stream (\texttt{seed=42}, $B=10{,}000$) across: (1) synchronized 14-day calendar blocks; (2) fixed-list substation resampling; and (3) primary substation re-ranking resampling (recomputing proportional Top-$K_b$ lists inside each pool). Two-sided CI-inversion mid-$P$ values \cite{lancaster1961midp} are Holm--Bonferroni adjusted \cite{holm1979simple}, yielding $\vHolmBlkSurv/33$ block, $\vHolmFixSurv/33$ fixed-list, and $\vHolmRerSurv/33$ re-rank survivors at $P_{\text{Holm}}<0.05$ in Table~S13 (raw mid-$P$ and centered null bootstrap $P$-values are archived in \texttt{v34\_paired\_bootstrap\_cis\_33row.csv}). Across multi-objective dominance grids (Main Table~5, Tables~S15B, S19B, S19C, S22), we pair with-replacement cluster bootstrap against without-replacement 80\% deduplicated substation subsampling ($B=2{,}000$), eliminating duplicate-substation slot consumption inside Top-$K_b$.
+\item \textbf{Experiment~4 out-of-sample pre-step placebo DiD (Table~S17):} On the $n = 23$ step-update feeders (21 unseen substations), we compare pre-step window $[-60, -30)$\,d against $[-30, 0)$\,d immediately prior to each feeder's recorded step date $t_f^*$, paired against $n = 51$ PV-invariant control feeders across 37 non-focal substations evaluated strictly out-of-sample via five-fold substation-grouped LSO out-of-fold predictions ($I_{\text{GHI}} \ge 300$\,W\,m$^{-2}$, $B=2{,}000$ substation-clustered bootstrap).
+\end{itemize}
+
+\clearpage
+\begin{table}[htbp]
+\centering
+\renewcommand{\thetable}{S1A}
+\caption{\textbf{| FeederBW v1.1 (\texttt{10.5281/zenodo.19550073}) and v1.0 (\texttt{10.5281/zenodo.17831177}) pinned archive MD5 manifest ($7.96$\,GiB total), deterministic CPU execution lock, and script provenance}}
+\label{tab:s1_md5}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrll}
+\toprule
+Archive Filename (Pinned Zenodo Record) & Exact Bytes & Size (MiB) & Verified MD5 Checksum & v1.0 Parity / Provenance Notes \\
+\midrule
+\texttt{feeder\_metadata.csv} (rec.\ \texttt{19550073}, v1.1) & 177,870 & 0.17 & \texttt{d93ced868ce0c9600ec8bce6b0df196c} & Pinned URL; adds \texttt{substation} (121 unique) \\
+\texttt{weather\_data.parquet} (rec.\ \texttt{17831177}) & 105,578,255 & 100.69 & \texttt{6f4263241741e2b59722f024f17bbacf} & Byte-identical to v1.0 (valid-hr ICON-D2) \\
+\texttt{feeder\_measurement\_data\_001-040.zip} & 1,697,455,667 & 1618.82 & \texttt{9aeb811da458e9137e7318f918b74b30} & Byte-identical to v1.0 \\
+\texttt{feeder\_measurement\_data\_041-080.zip} & 1,694,329,072 & 1615.84 & \texttt{c9d616dc746943a5f72e4175911170c2} & Byte-identical to v1.0 \\
+\texttt{feeder\_measurement\_data\_081-120.zip} & 1,685,824,608 & 1607.73 & \texttt{6979a158742641310cbe1c480b59f1d2} & Byte-identical to v1.0 \\
+\texttt{feeder\_measurement\_data\_121-160.zip} & 1,697,631,248 & 1618.99 & \texttt{773df953e799e3ce9b84463b001df3f8} & Byte-identical to v1.0 \\
+\texttt{feeder\_measurement\_data\_161-200.zip} & 1,667,802,546 & 1590.54 & \texttt{c237f9a0ccb3cb3ff09bb59caaf529b7} & Byte-identical to v1.0 \\
+\midrule
+\multicolumn{5}{l}{\textbf{Deterministic Compute Lock:} CPU execution with \texttt{seed=42}, \texttt{deterministic=True}, \texttt{force\_row\_wise=True}, \texttt{num\_threads=4} (pinned in \texttt{requirements\_lock\_v34.txt}).} \\
+\multicolumn{5}{l}{\textbf{Canonical Script Pipeline:} \texttt{00\_build\_panel\_from\_zenodo.py} $\to$ \texttt{17\_run\_v34\_canonical.py} $\to$ \texttt{18\_run\_v34\_confirmations\_and\_exp4.py} $\to$ \texttt{19/20/21\_generate\_*\_v34.py} $\to$ \texttt{verify\_all\_v34.py}.} \\
+\multicolumn{5}{l}{\textbf{CSV-to-Artifact Parity:} All \vNumCsvFiles\ canonical CSV outputs are MD5-verified (Table~S21) and compiled directly into Main Tables~2--5 and Supplementary Tables~S8--S23 with automated parity checks.} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\addtocounter{table}{-1}
+\renewcommand{\thetable}{S1B}
+\caption{\textbf{| FeederBW v1.1 fleet asset heterogeneity, substation topology, and telemetry coverage ($n = 200$ feeders, 121 substations)}}
+\label{tab:s1b_fleet}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrl}
+\toprule
+Asset / Structural Metric & Feeders $>0$ & Median & P95 & Max & Two-Year Fleet $\Delta$ / Audit Boundary \\
+\midrule
+Rooftop PV (end, kW) & 176 (88.0\%) & 34.81 & 107.23 & 173.89 & $+3{,}040.69$\,kW across 140 feeders \\
+Storage heaters (end, kW) & 153 (76.5\%) & 26.80 & 140.29 & 211.50 & $+152.40$\,kW across 18 feeders \\
+Battery storage (end, kW) & 147 (73.5\%) & 10.60 & 39.87 & 75.86 & $+1{,}590.88$\,kW across 123 feeders \\
+EV chargers (end, kW) & 127 (63.5\%) & 11.00 & 66.50 & 154.00 & $+880.00$\,kW across 53 feeders \\
+Heat pumps (end, kW) & 123 (61.5\%) & 4.09 & 34.34 & 85.58 & $+311.50$\,kW across 41 feeders \\
+Housing units (end, count) & 194 (97.0\%) & 32.50 & 85.10 & 161.00 & $+91$ units (36 feeders; 6 zero-HU excluded) \\
+\midrule
+MV/LV substations & 121 total & 1 fdr/sub & 3 fdr/sub & 5 fdr/sub & 50 multi-feeder subs; 129/200 co-located (64.5\%) \\
+Reverse active flow $P < 0$ (\%) & 171 (85.5\%) & 5.43 & 25.76 & 36.31 & Top-5\% $|P|$ misses 30.43\% of top-5\% $I_{\max}$ \\
+Retained hourly coverage & 200 feeders & 99.92\% & 96.77\% (P05) & 91.24\% (min) & $3{,}488{,}345 / 3{,}508{,}400$\,h (99.43\%; 0.57\% missing) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{table}{1}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{| Leave-substation-out (LSO), same-feeder control, cutoff-stratification, Moderate-PV, and Experiment~4 natural-experiment split manifest (\texttt{Res194}, full 24\,h)}}
+\label{tab:s2_splits}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrrrrr}
+\toprule
+Protocol / Cohort Scheme & Folds & Train Fdr & Test Fdr & Train Sub & Test Sub & Sub Overlap & Train Rows & Test Rows & Test Rev.\ Prev. \\
+\midrule
+\texttt{P0\_WithinFeeder\_Y1toY2} (same-fdr) & 1 & 194 & 194 & 116 & 116 & 116 (same) & 1,694,294 & 1,688,959 & 4.47\% \\
+\texttt{P1\_SubstationCV\_5Fold} (LSO) & 5 & 155--156 & 38--39 & 92--93 & 23--24 & \textbf{0} & 2.70--2.72M/fold & 3,383,253 tot. & 4.14\% \\
+\texttt{P2a\_HighPV\_LSO} (2023-04-01 base) & 1 & 86 & 49 & 59 & 43 & \textbf{0} & 1,500,454 & 853,910 & 13.96\% \\
+\texttt{Dual\_Y1toY2} (2023-04-01 base) & 1 & 86 (Y1) & 49 (Y2) & 59 & 43 & \textbf{0} & 751,778 & 426,272 & 14.40\% \\
+\texttt{Dual\_Y1toY2} (2024-03-31 cutoff) & 1 & 91 (Y1) & 49 (Y2) & 57 & 41 & \textbf{0} & 794,134 & 425,794 & 15.09\% \\
+\texttt{ModeratePV\_Y1toY2} (0 fdr / 14 sub ov.\ vs Hi49) & 1 & 73 (Y1) & 48 (Y2) & 51 & 42 & \textbf{0} & 639,962 & 418,461 & 7.64\% ($\le -0.5$) \\
+\texttt{Res194\_Stage1to2\_5Fold} (Y1$\to$Y2 LSO) & 5 & 154--156 (Y1) & 38--40 (Y2) & 92--93 & 23--24 & \textbf{0} & 1,694,294 pool & 1,688,959 tot. & 4.47\% \\
+\texttt{Swapped\_Y2toY1} ($T_{0,\text{swap}}$=2023-04-01) & 1 & 86 (Y2) & 49 (Y1) & 59 & 43 & \textbf{0} & 748,676 & 427,638 & 13.53\% \\
+\texttt{P2b\_HighHP\_LSO} (2023-04-01 base) & 1 & 85 & 49 & 62 & 37 & \textbf{0} & 1,482,568 & 852,987 & 5.02\% \\
+\texttt{P3a\_Seasonal\_SameFeeder} (same-fdr) & 1 & 194 & 194 & 116 & 116 & 116 (same) & 1,692,001 & 1,141,218 & 7.39\% \\
+\texttt{P3b\_Seasonal\_UnseenSub} (LSO) & 5 & 155--156 & 38--39 & 92--93 & 23--24 & \textbf{0} & 1.35M/fold & 1,141,218 tot. & 7.39\% \\
+\texttt{Exp4\_PVStep\_LSO} (+ 51 OOF ctrl / 37 subs) & 1 (+5) & 159 & 23 & 95 & 21 & \textbf{0} & 2,775,541 & 37,164 ($I\ge 300$) & Step $\ge 15$\,kW \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{| Selected 28-row summary of the 48-cell full-24\,h active-power ($P_{\text{mean}}$) architectural ablation on \texttt{Res194}}}
+\label{tab:s3_reg}
+\scriptsize
+\resizebox{\textwidth}{!}{\begin{tabular}{llrrrrr}
+\toprule
+Protocol & Arm (Definitions in Supp.\ Note~2) & RMSE [95\% Sub.\ CI] (kW) & MAE (kW) & $R^2$ [95\% Sub.\ CI] & Peak-P95 (kW) & $n_{\text{sub}} / n_{\text{fdr}}$ \\
+\midrule
+\texttt{P0} (same-fdr) & \texttt{S0\_Envelope\_Only} & 10.16 [9.50, 10.97] & 7.53 & 0.561 [0.495, 0.619] & 26.14 & 116 / 194 \\
+\texttt{P0} (same-fdr) & \texttt{B1\_Treutlein\_Meta\_LGBM} & 7.03 [6.69, 7.41] & 4.93 & 0.790 [0.765, 0.810] & 15.77 & 116 / 194 \\
+\texttt{P0} (same-fdr) & \texttt{A2\_Physics\_Interaction} & 6.99 [6.65, 7.41] & 4.89 & 0.792 [0.766, 0.813] & 15.68 & 116 / 194 \\
+\texttt{P0} (same-fdr) & \texttt{A3\_Unscaled\_PlusG} & \textbf{6.85} [6.50, 7.27] & 4.79 & 0.800 [0.774, 0.822] & \textbf{15.15} & 116 / 194 \\
+\midrule
+\texttt{P1 LSO} & \texttt{S0\_Envelope\_Only} & 10.08 [9.44, 10.78] & 7.48 & 0.540 [0.467, 0.598] & 26.09 & 116 / 194 \\
+\texttt{P1 LSO} & \texttt{B1\_Treutlein\_Meta\_LGBM} & 8.82 [8.22, 9.45] & 6.27 & 0.648 [0.595, 0.690] & 22.37 & 116 / 194 \\
+\texttt{P1 LSO} & \texttt{B2\_LinearTree\_LGBM} & 23.56 [9.11, 36.24] & 7.70 & $-1.512$ [$-4.930$, 0.615] & 38.61 & 116 / 194 \\
+\texttt{P1 LSO} & \texttt{A2\_Physics\_Interaction} & 9.02 [8.42, 9.65] & 6.44 & 0.632 [0.578, 0.677] & 22.72 & 116 / 194 \\
+\texttt{P1 LSO} & \texttt{A3\_Unscaled\_PlusG} & \textbf{8.78} [8.14, 9.48] & 6.23 & 0.651 [0.590, 0.699] & \textbf{21.72} & 116 / 194 \\
+\midrule
+\texttt{P2a LSO} & \texttt{S0\_Envelope\_Only} & 10.69 [9.63, 11.86] & 7.99 & 0.640 [0.567, 0.701] & 26.43 & 43 / 49 \\
+\texttt{P2a LSO} & \texttt{B0\_Additive\_PV\_Tree} & 10.27 [9.06, 11.68] & 7.51 & 0.668 [0.594, 0.728] & 23.95 & 43 / 49 \\
+\texttt{P2a LSO} & \texttt{B1\_Treutlein\_Meta\_LGBM} & 13.01 [11.62, 14.43] & 9.01 & 0.467 [0.373, 0.536] & 35.78 & 43 / 49 \\
+\texttt{P2a LSO} & \texttt{B2\_LinearTree\_LGBM} & 11.97 [10.63, 13.38] & 8.74 & 0.549 [0.455, 0.626] & 27.73 & 43 / 49 \\
+\texttt{P2a LSO} & \texttt{A1\_AsOfDER} & 13.15 [11.72, 14.63] & 9.16 & 0.456 [0.360, 0.527] & 35.52 & 43 / 49 \\
+\texttt{P2a LSO} & \texttt{A2\_Physics\_Interaction} & 11.99 [10.68, 13.34] & 8.36 & 0.547 [0.487, 0.599] & 34.33 & 43 / 49 \\
+\texttt{P2a LSO} & \texttt{A3\_Unscaled} & 10.27 [9.30, 11.41] & 7.67 & 0.668 [0.605, 0.722] & 23.52 & 43 / 49 \\
+\texttt{P2a LSO} & \texttt{A3\_Unscaled\_PlusG} & \textbf{9.82} [8.75, 11.09] & 7.19 & 0.696 [0.625, 0.753] & \textbf{22.85} & 43 / 49 \\
+\midrule
+\texttt{P2b LSO} & \texttt{S0\_Envelope\_Only} & 11.26 [9.65, 13.18] & 8.28 & 0.405 [0.235, 0.540] & 29.23 & 37 / 49 \\
+\texttt{P2b LSO} & \texttt{B0\_Additive\_PV\_Tree} & \textbf{10.16} [8.78, 11.92] & 6.93 & 0.516 [0.423, 0.600] & 30.03 & 37 / 49 \\
+\texttt{P2b LSO} & \texttt{B1\_Treutlein\_Meta\_LGBM} & 10.34 [9.02, 12.06] & 7.33 & 0.498 [0.391, 0.587] & 28.58 & 37 / 49 \\
+\texttt{P2b LSO} & \texttt{A2\_Physics\_Interaction} & 10.71 [9.60, 12.15] & 8.01 & 0.461 [0.376, 0.536] & 27.51 & 37 / 49 \\
+\texttt{P2b LSO} & \texttt{A3\_Unscaled\_PlusG} & 11.21 [9.84, 12.88] & 8.17 & 0.410 [0.264, 0.529] & \textbf{26.17} & 37 / 49 \\
+\midrule
+\texttt{P3a} (same-fdr) & \texttt{B1\_Treutlein\_Meta\_LGBM} & 6.61 [6.30, 6.93] & 4.86 & 0.774 [0.743, 0.796] & 12.66 & 116 / 194 \\
+\texttt{P3a} (same-fdr) & \texttt{A3\_Unscaled\_PlusG} & \textbf{6.20} [5.91, 6.48] & 4.39 & 0.802 [0.771, 0.823] & \textbf{10.26} & 116 / 194 \\
+\midrule
+\texttt{P3b LSO} & \texttt{S0\_Envelope\_Only} & 9.71 [9.26, 10.15] & 7.98 & 0.514 [0.429, 0.577] & 19.34 & 116 / 194 \\
+\texttt{P3b LSO} & \texttt{B1\_Treutlein\_Meta\_LGBM} & 8.18 [7.66, 8.71] & 6.08 & 0.655 [0.601, 0.696] & 17.92 & 116 / 194 \\
+\texttt{P3b LSO} & \texttt{A2\_Physics\_Interaction} & 8.20 [7.57, 8.84] & 5.94 & 0.653 [0.590, 0.702] & 17.73 & 116 / 194 \\
+\texttt{P3b LSO} & \texttt{A3\_Unscaled\_PlusG} & \textbf{7.79} [7.16, 8.46] & 5.59 & 0.687 [0.620, 0.735] & \textbf{15.64} & 116 / 194 \\
+\midrule
+\multicolumn{7}{l}{\footnotesize Note: Table~S3 spans full-24\,h $P_{\text{mean}}$ architectural ablations (\texttt{B1\_31F}, \texttt{A1}--\texttt{A3}); Main Table~2 and Table~S4 compare equal-feature canonical 30F and 37F decomposition.} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{| Paired equal-37F $\Delta\text{RMSE}$ tests ($B = 2{,}000$), \texttt{P2a} four-cell component interactions, High-HP Peak-P95 CIs, and three-way co-substation control}}
+\label{tab:s4_paired}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{lllrrr}
+\toprule
+Protocol (Metric) & Arm A & Arm B & $\Delta\text{RMSE}$ (kW) & 95\% Sub.\ CI [$P_{\text{sub}}$] & 95\% 14d-Block CI [$P_{\text{blk}}$] \\
+\midrule
+\texttt{P2a} ($P_{\text{mean}}$) & \texttt{HU\_Only\_Add\_37F} & \texttt{Direct\_37F} & $-0.55$ & $[-0.94, -0.15]$ [$0.006$] & --- \\
+\texttt{P2a} ($P_{\text{mean}}$) & \texttt{PV\_Only\_Add\_37F} & \texttt{Direct\_37F} & $-1.41$ & $[-2.13, -0.82]$ [$<0.001$] & --- \\
+\texttt{P2a} ($P_{\text{mean}}$) & \texttt{PV\_Add\_37F} & \texttt{Direct\_37F} & $-2.01$ & $[-3.03, -1.14]$ [$<0.001$] & $[-2.42, -1.63]$ [$<0.001$] \\
+\texttt{P2a} ($P_{\text{mean}}$) & \texttt{Full\_Env\_37F} & \texttt{PV\_Add\_37F} & $+0.19$ & $[-0.30, +0.83]$ [$0.498$] & $[+0.12, +0.24]$ [$<0.001$] \\
+\texttt{P2a} ($P_{\min}$) & \texttt{HU\_Only\_Add\_37F} & \texttt{Direct\_37F} & $-1.02$ & $[-1.34, -0.71]$ [$<0.001$] & --- \\
+\texttt{P2a} ($P_{\min}$) & \texttt{PV\_Only\_Add\_37F} & \texttt{Direct\_37F} & $-2.76$ & $[-3.62, -1.94]$ [$<0.001$] & --- \\
+\texttt{P2a} ($P_{\min}$) & \texttt{PV\_Add\_37F} & \texttt{Direct\_37F} & $-3.19$ & $[-4.24, -2.21]$ [$<0.001$] & $[-3.77, -2.66]$ [$<0.001$] \\
+\texttt{P2a} ($P_{\min}$) & \texttt{PV\_Add\_37F} & \texttt{S0\_PV\_HU} & $-0.77$ & $[-1.15, -0.33]$ [$0.002$] & --- \\
+\texttt{P2a} ($P_{\min}$) & \texttt{Full\_Env\_37F} & \texttt{PV\_Add\_37F} & $+0.30$ & $[-0.00, +0.66]$ [$0.055$] & $[+0.23, +0.37]$ [$<0.001$] \\
+\midrule
+\texttt{P2b} (Overall $P_{\text{mean}}$) & \texttt{Full\_Env\_37F} & \texttt{PV\_Add\_37F} & $+1.23$ & $[+0.51, +2.15]$ [$<0.001$] & $[+1.04, +1.42]$ [$<0.001$] \\
+\texttt{P2b} (Peak-P95 $P_{\text{mean}}$) & \texttt{Full\_Env\_37F} & \texttt{PV\_Add\_37F} & $\mathbf{-1.94}$ & $[-3.95, -0.44]$ [$0.004$] & --- \\
+\texttt{P2b} (Peak-P95 $P_{\text{mean}}$) & \texttt{Full\_Env\_37F} & \texttt{Direct\_37F} & $-1.51$ & $[-3.95, +0.29]$ [$0.113$] & --- \\
+\texttt{P2b} (Peak-P95 $P_{\text{mean}}$) & \texttt{Full\_Env\_37F} & \texttt{S0\_Full} & $\mathbf{-3.05}$ & $[-4.90, -1.23]$ [$<0.001$] & --- \\
+\midrule
+\multicolumn{6}{l}{\textbf{4-Cell PV $\times$ HU Interaction (\texttt{P2a}):} $P_{\text{mean}}$: $-0.06$\,kW $[-0.52, +0.33]$ ($P = 0.767$); $P_{\min}$: $\mathbf{+0.59}$\,kW $[+0.31, +0.90]$ ($P < 0.001$).} \\
+\multicolumn{6}{l}{\textbf{3-Way Co-Substation Subsampling Control (Fixed 49 High-PV Test Feeders; RMSE in kW):} \texttt{Keep\_All\_97}: \texttt{Direct} 10.62, \texttt{PV\_Add} 9.75;} \\
+\multicolumn{6}{l}{\texttt{Drop\_11\_DiffSub} (5-seed mean, seeds \texttt{42, 43, 44, 45, 46}, $n = 86$): \texttt{Direct} 10.49 [10.39--10.55], \texttt{PV\_Add} 9.67; \texttt{Drop\_11\_CoSub\_LSO} ($n = 86$): \texttt{Direct} \textbf{11.65}, \texttt{PV\_Add} \textbf{9.64}.} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{| Term-by-term thermal ablation and cold-weather marginal slope audit on \texttt{P2b} High-HP LSO ($n = 37$ substations, 49 feeders, target $P_{\text{mean}}$)}}
+\label{tab:s5_thermal}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrrrr}
+\toprule
+Variant & RMSE [95\% Sub.\ CI] (kW) & $R^2$ & $\hat{\beta}_{\text{HP}\cdot\text{HDD}}$ & $\hat{\beta}_{\text{HP}\cdot\text{HDD}^2/10}$ & $\hat{\beta}_{\text{SH,night}}$ & $\hat{\beta}_{\text{Comm}}$ & $\partial P/\partial \text{HDD}$ ($+5\,^\circ$C) & $\partial P/\partial \text{HDD}$ ($-5\,^\circ$C) \\
+\midrule
+\texttt{Base\_A3\_Unscaled} & 11.12 [9.66, 12.90] & 0.420 & $+0.0414$ & $0.0000$ & --- & --- & $+0.0414$ & $+0.0414$ \\
+\texttt{Plus\_NightSH\_Only} & 11.12 [9.61, 12.88] & 0.420 & $+0.0454$ & $0.0000$ & $-0.0072$ & --- & $+0.0454$ & $+0.0454$ \\
+\texttt{Plus\_QuadHDD\_Only} & 11.28 [9.66, 13.20] & 0.403 & $+0.0472$ & $-0.0043$ & --- & --- & $+0.0387$ & $+0.0302$ \\
+\texttt{Plus\_CommCHP\_Only} & \textbf{10.90} [9.48, 12.58] & 0.443 & $+0.0428$ & $0.0000$ & --- & $+0.522$ & $+0.0428$ & $+0.0428$ \\
+\texttt{Full\_NightSH\_QuadHDD\_CommCHP} & 11.10 [9.68, 12.71] & 0.422 & $+0.0500$ & $-0.0023$ & $-0.0069$ & $+0.511$ & $+0.0453$ & $+0.0407$ \\
+\midrule
+\multicolumn{9}{l}{\footnotesize Note: Quadratic heating term is scaled as $C_{\text{HP}} \cdot \text{HDD}^2 / 10$, so $\partial P / \partial \text{HDD} = \hat{\beta}_{\text{HP}\cdot\text{HDD}} + 0.2\,\hat{\beta}_{\text{HP}\cdot\text{HDD}^2/10}\cdot \text{HDD}$ ($\text{HDD} = 10$ at $+5\,^\circ$C; $20$ at $-5\,^\circ$C).} \\
+\multicolumn{9}{l}{\footnotesize \texttt{Base\_A3\_Unscaled} (11.12\,kW, $R^2 = 0.420$) uses the 26-feature \texttt{A3\_Unscaled} matrix without \texttt{g0}--\texttt{g6}, reconciling with Table~S3's \texttt{A3\_Unscaled\_PlusG} (11.21\,kW, $R^2 = 0.410$).} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\clearpage
+\begin{landscape}
+\begin{table}[p]
+\centering
+\caption{\textbf{| Retrospective full-24\,h equal-supervision reverse-flow detection (precision--recall $\text{AUPRC}_{0.05}$ \cite{saito2015prc}, Brier Skill Score BSS \cite{brier1950verification,murphy1973partition}) and negative-tail shift summary}}
+\label{tab:s6_clf}
+\footnotesize
+\resizebox{\linewidth}{!}{\begin{tabular}{llrrrrrrrrrr}
+\toprule
+Protocol & Arm & AUROC [95\% Sub.\ CI] & $\text{AUPRC}_{0.05}$ [95\% CI] & BSS & Rec@1\% & Rec@5\% & Ep.\ Rec@1\% & Stat.\ FPR95 & ACI FPR05 (Rec) & ACI FPR01 (Rec) \\
+\midrule
+\texttt{P2a LSO} & \texttt{A1\_DirectClf} & 0.547 [0.530, 0.564] & 0.104 [0.083, 0.123] & $-0.097$ & --- & --- & --- & 1.000 & 0.741 (0.707) & 0.721 (0.679) \\
+\texttt{P2a LSO} & \texttt{A2\_Bal\_MinCh5} & 0.796 [0.772, 0.827] & 0.447 [0.397, 0.502] & $+0.245$ & 0.317 & 0.590 & 0.523 & 0.914 & 0.096 (0.608) & 0.059 (0.355) \\
+\texttt{P2a LSO} & \texttt{S0\_Env\_Derived} & 0.958 [0.951, 0.966] & 0.684 [0.616, 0.735] & $-0.078$ & 0.511 & 0.799 & 0.576 & 0.111 & 0.052 (0.823) & 0.012 (0.573) \\
+\texttt{P2a LSO} & \texttt{B1\_Treutlein\_Der.} & 0.817 [0.734, 0.888] & 0.540 [0.458, 0.611] & $-0.109$ & 0.426 & 0.656 & 0.526 & 0.036 & 0.053 (0.727) & 0.012 (0.520) \\
+\texttt{P2a LSO} & \texttt{A3+G\_Cont\_Derived} & 0.937 [0.926, 0.950] & 0.681 [0.621, 0.727] & $-0.043$ & 0.534 & 0.793 & 0.584 & 0.091 & 0.053 (0.816) & 0.012 (0.580) \\
+\texttt{P2a LSO} & \texttt{A2\_Pmin\_Derived} & 0.935 [0.911, 0.954] & 0.652 [0.586, 0.711] & $-0.298$ & 0.494 & 0.792 & 0.541 & 0.112 & 0.053 (0.846) & 0.012 (0.569) \\
+\texttt{P2a LSO} & \texttt{A3\_Pmin\_Derived} & \textbf{0.963} [0.957, 0.968] & \textbf{0.709} [0.635, 0.763] & $-0.244$ & \textbf{0.543} & \textbf{0.832} & \textbf{0.600} & 0.128 & \textbf{0.052} (0.844) & \textbf{0.012} (0.594) \\
+\midrule
+\texttt{P1 LSO} & \texttt{B1\_Treutlein\_Der.} & 0.913 [0.888, 0.938] & 0.748 [0.706, 0.785] & $+0.525$ & 0.657 & 0.830 & 0.712 & 0.084 & 0.052 (0.803) & 0.012 (0.567) \\
+\texttt{P1 LSO} & \texttt{A3\_Pmin\_Derived} & \textbf{0.974} [0.966, 0.981] & \textbf{0.815} [0.756, 0.858] & $+0.597$ & \textbf{0.737} & \textbf{0.929} & \textbf{0.777} & 0.055 & \textbf{0.052} (0.854) & \textbf{0.013} (0.584) \\
+\midrule
+\texttt{P3b LSO} & \texttt{B1\_Treutlein\_Der.} & 0.927 [0.899, 0.949] & 0.740 [0.683, 0.789] & $+0.577$ & 0.614 & 0.842 & 0.663 & 0.265 & 0.053 (0.781) & 0.013 (0.525) \\
+\texttt{P3b LSO} & \texttt{A3\_Pmin\_Derived} & \textbf{0.980} [0.976, 0.984] & \textbf{0.794} [0.722, 0.851] & $+0.643$ & \textbf{0.674} & \textbf{0.919} & \textbf{0.729} & 0.281 & \textbf{0.053} (0.815) & \textbf{0.013} (0.590) \\
+\midrule
+\multicolumn{11}{l}{\textbf{Stage-1 Static Pre-Locked Negative-Class P99 Score Shift (Y1 Low-PV Cal.\ $\to$ Y2 Unseen High-PV Test, kW\,HU$^{-1}$):} \texttt{Direct\_Pmin\_37F}: $0.175 \to 0.742$ ($4.2\times$, test FPR 9.5\%);} \\
+\multicolumn{11}{l}{\texttt{PV\_Add\_Pmin\_37F}: $0.175 \to 1.292$ ($7.4\times$, test FPR 11.7\%); \texttt{Full\_Env\_Pmin\_37F}: $0.200 \to 1.272$ ($6.4\times$, test FPR 10.8\%); \texttt{S0\_Envelope\_Pmin}: $0.141 \to 1.248$ ($8.8\times$, test FPR 12.3\%).} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{\textbf{| \texttt{37F} sensitivity checks: Stage-1 paired bootstrap CIs, pre-locked budget/reserve-ratio grid, cutoff-date sensitivity, and out-of-cohort reproducibility}}
+\label{tab:s7_clf_paired}
+\footnotesize
+\resizebox{\linewidth}{!}{\begin{tabular}{llrrrr}
+\toprule
+Analysis / Cohort Scheme (\texttt{EQUAL\_37F} Sensitivity) & Contrast or Pipeline & $\Delta$ Hits or Reserve $\rho_{\text{cap}}$ & $P_{\text{hits}}$ or Worst P99 & S1 Cap.\ (Bulk S1) & Cons.\ E2E [P90 FA d] \\
+\midrule
+\texttt{P2a Stage-1} ($K = 20$, \texttt{PV\_Add\_37F} vs.) & \texttt{Rule\_PV\_kW} & $\mathbf{+6}$ $[+2, +11]$ & $P = 0.002$ & $+12.1$ $[+4.1, +21.4]$\,pp & $P < 0.001$ \\
+\texttt{P2a Stage-1} ($K = 20$, \texttt{PV\_Add\_37F} vs.) & \texttt{Rule\_PV\_per\_HU} / \texttt{S0\_PV\_HU} & $+1$ $[-2, +4]$ / $[0, +4]$ & $P = 0.424$ / $0.246$ & $+1.6$ / $+1.3$\,pp & $P = 0.277$ / $0.162$ \\
+\midrule
+\texttt{Year-1 Low-PV LSO} (5-fold pre-lock) & \texttt{Hybrid PVkW + PV\_Add\_37F} & $\rho_{\text{cap}} = 0.00 \to 0.50 \to 1.00$ & $7.62 \to \mathbf{5.51} \to 5.39$\,kW & $99.5\% \to \mathbf{98.9\%} \to 96.2\%$ & Pre-selects $\rho_{\text{cap}} = 0.50$ \\
+\texttt{High-PV 49} ($K = 12$, tight budget) & \texttt{PV kW} $|$ \texttt{50/50 Res.} $|$ \texttt{PV\_Add\_37F} & $\rho_{\text{cap}} = 1.0$ $|$ $0.5$ $|$ $0.0$ & \textbf{73.6} $|$ 89.6 $|$ 89.6\,kW & 29.2\% $|$ 34.3\% $|$ \textbf{39.2\%} & 13.9\% [30.6] $|$ 17.6\% [28.7] $|$ \textbf{20.6\%} [10.2] \\
+\texttt{High-PV 49} ($K = 16$) & \texttt{PV kW} $|$ \texttt{50/50 Lin.} $|$ \texttt{50/50 Res.} $|$ \texttt{PV\_Add\_37F} & $\rho_{\text{cap}} = 1.0$ $|$ $0.5$ $|$ $0.5$ $|$ $0.0$ & \textbf{73.6} $|$ 89.6 $|$ 89.6 $|$ 78.9\,kW & 35.0\% $|$ 42.8\% $|$ 44.0\% $|$ \textbf{49.7\%} & 15.6\% [32.8] $|$ 21.6\% [31.7] $|$ 22.3\% [29.1] $|$ \textbf{25.9\%} [12.0] \\
+\texttt{High-PV 49} ($K = 20$) & \texttt{PV kW} $|$ \texttt{50/50 Lin.} $|$ \texttt{50/50 Res.} $|$ \texttt{PV\_Add\_37F} & $\rho_{\text{cap}} = 1.0$ $|$ $0.5$ $|$ $0.5$ $|$ $0.0$ & 67.8 $|$ \textbf{67.3} $|$ \textbf{67.3} $|$ 78.9\,kW & 47.1\% $|$ 53.6\% $|$ 53.7\% $|$ \textbf{59.2\%} & 22.2\% [31.5] $|$ 26.6\% [31.3] $|$ 26.9\% [29.1] $|$ \textbf{30.3\%} [14.2] \\
+\texttt{High-PV 49} ($K = 24$) & \texttt{PV kW} $|$ \texttt{50/50 Lin.} $|$ \texttt{50/50 Res.} $|$ \texttt{PV\_Add\_37F} & $\rho_{\text{cap}} = 1.0$ $|$ $0.5$ $|$ $0.5$ $|$ $0.0$ & 64.7 $|$ 64.7 $|$ \textbf{62.7} $|$ 78.9\,kW & 55.3\% $|$ 61.0\% $|$ 62.1\% $|$ \textbf{69.0\%} & 25.6\% [30.9] $|$ 29.1\% [30.9] $|$ 30.6\% [27.9] $|$ \textbf{35.4\%} [13.2] \\
+\midrule
+\texttt{Moderate-PV 48} ($Q_{0.50}\text{--}Q_{0.75}$, $K = 20$; $\le -0.5$\,kW\,HU$^{-1}$) & \texttt{Rule\_PV\_kW + Linear\_S0} & $\rho_{\text{cap}} = 1.00$ & \textbf{45.9\,kW} & 62.1\% (\textbf{83.8\%} $\le -30$\,kW) & 24.2\% [37.9] \\
+\texttt{Moderate-PV 48} ($Q_{0.50}\text{--}Q_{0.75}$, $K = 20$; $\le -0.5$\,kW\,HU$^{-1}$) & \texttt{50/50 Lin.} $|$ \texttt{50/50 Res.} & $\rho_{\text{cap}} = 0.50$ & 67.8 $|$ 67.8\,kW & 67.0\% $|$ 69.2\% (77.6\% $\le -30$\,kW) & 26.8\% [37.9] $|$ 29.4\% [27.6] \\
+\texttt{Moderate-PV 48} ($Q_{0.50}\text{--}Q_{0.75}$, $K = 20$; $\le -0.5$\,kW\,HU$^{-1}$) & \texttt{S0\_PV\_HU} $|$ \texttt{PV\_Add\_37F} (Own) & $\rho_{\text{cap}} = 0.00$ & 47.0 $|$ 47.0\,kW & 70.8\% $|$ \textbf{72.6\%} (79.6\% $\le -30$\,kW) & 27.9\% [24.6] $|$ \textbf{30.6\%} [\textbf{23.2}] \\
+\midrule
+\texttt{Res194 5-Fold LSO} ($116$ subs, $K = 16$/fold) & \texttt{Rule\_PV\_kW + Linear\_S0} & $\rho_{\text{cap}} = 1.00$ & Mean \textbf{28.5} (max 45.9\,kW) & 94.7\% (\textbf{99.95\%} $\le -50$\,kW) & 41.1\% [44.9] \\
+\texttt{Res194 5-Fold LSO} ($116$ subs, $K = 16$/fold) & \texttt{50/50 PV kW + Linear\_S0} & $\rho_{\text{cap}} = 0.50$ & Mean 34.0 (\textbf{max 43.0\,kW}) & 98.3\% (\textbf{99.95\%} $\le -50$\,kW) & 42.21\% [43.98] \\
+\texttt{Res194 5-Fold LSO} ($116$ subs, $K = 16$/fold) & \texttt{50/50 PV kW + PV\_Add\_37F} & $\rho_{\text{cap}} = 0.50$ & Mean 34.2 (\textbf{max 43.0\,kW}) & 98.3\% (\textbf{99.95\%} $\le -50$\,kW) & 41.87\% [44.82] \\
+\texttt{Res194 5-Fold LSO} ($116$ subs, $K = 16$/fold) & \texttt{S0\_PV\_HU} $|$ \texttt{PV\_Add\_37F} (Own) & $\rho_{\text{cap}} = 0.00$ & Mean 41.8--42.0 (max 67.8\,kW) & \textbf{98.8\%} (97.08\% $\le -50$\,kW) & \textbf{42.25\%} [43.97] $|$ 41.90\% [44.82] \\
+\midrule
+\texttt{Cutoff\_2024\_03\_31} ($49$ Hi / $91$ Lo, $K = 20$) & \texttt{PV kW} $|$ \texttt{10+10 Res.} $|$ \texttt{S0} $|$ \texttt{PV\_Add} $|$ \texttt{Full\_Env} & --- & 67.8 $|$ \textbf{64.7} $|$ 78.9 $|$ 78.9 $|$ 84.5 & 45.6 $|$ 51.7 $|$ 55.0 $|$ 56.5 $|$ \textbf{57.5\%} & 21.8 $|$ 26.2 $|$ 27.8 $|$ 29.3 $|$ \textbf{29.7\%} \\
+\midrule
+\multicolumn{6}{l}{\footnotesize Note: On \texttt{Res194} 5-fold (80/194 deployed meters), 50/50 hybrids and own shortlists differ by only $0.03$--$0.04$\,pp in E2E capture (42.21\% vs.\ 42.25\%; 41.87\% vs.\ 41.90\%) and share the top-8 high-FA feeders.} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\clearpage
+{\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{longtable}{@{}lllrrrrrrrrr@{}}
+\caption{\textbf{| Forward daylight-gated Year-1 LSO calibration audit comparing \texttt{WeeklyBatch\_ACI} against \texttt{RollingQuantile} across all three canonical 30-feature models (\texttt{S0\_PV\_HU}, \texttt{PV\_Add\_30F}, and \texttt{Full\_Env\_30F}) on Fixed $\mathrm{S_0}$ Top-20 ($0$\,h nighttime FP across all rows; 20\% internal calibration split and five-fold Year-1 OOF median $\tau_{\text{init}}$)}}
+\label{tab:s8_prospective_aci}\\
+\toprule
+$\tau_{\text{init}}$ Source & Scorer & Calibrator & $\alpha_{\text{nom}}$ & $\tau_{\text{init}}$ & 24h FPR (\%) & Day FPR (\%) & Dep.\ Rec.\ (\%) & E2E Cap.\ (\%) & Mean FA & P90 FA & Tot.\ FA (d) \\
+\midrule
+\endfirsthead
+\multicolumn{12}{l}{\footnotesize\textbf{Supplementary Table S8 (continued) |} Forward daylight-gated calibration audit (\texttt{WeeklyBatch\_ACI} vs.\ \texttt{RollingQuantile})} \\
+\toprule
+$\tau_{\text{init}}$ Source & Scorer & Calibrator & $\alpha_{\text{nom}}$ & $\tau_{\text{init}}$ & 24h FPR (\%) & Day FPR (\%) & Dep.\ Rec.\ (\%) & E2E Cap.\ (\%) & Mean FA & P90 FA & Tot.\ FA (d) \\
+\midrule
+\endhead
+\midrule
+\multicolumn{12}{r}{\footnotesize\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\csname @@input\endcsname "generated_tables_v34/table_s8_v34_30f_rows.tex"
+\end{longtable}}
+
+\clearpage
+\begin{table}[p]
+\centering
+\caption{\textbf{| \texttt{37F} sensitivity check: three-scope paired bootstrap inference ($B = 2{,}000$) for capture, mean false-alarm days, and P90 false-alarm days (primary \texttt{30F} $B=10{,}000$ CIs in Main Table~3 and Table~S13)}}
+\label{tab:s9_cross_e2e}
+\footnotesize
+\resizebox{\linewidth}{!}{\begin{tabular}{llrrrr}
+\toprule
+Regime (\texttt{EQUAL\_37F}) & Contrast \& Metric (Cap.\ in pp; FA in d\,fdr$^{-1}$\,yr$^{-1}$) & Point $\Delta$ & Sync 14-Day Block 95\% CI [$P$] & Fixed-List Sub.\ CI [$P$] & Sub.\ Re-Rank Top-$K$ CI [$P$] \\
+\midrule
+\multirow{16}{*}{\shortstack[l]{Conservative\\Fallback\\($\alpha = 0.005$)}} & \texttt{PV\_Add\_37F (Own)} vs.\ \texttt{Rule\_PV\_kW + Lin.} [Cap. $|$ P90 FA] & $\mathbf{+8.16}$ $|$ $\mathbf{-17.28}$ & $[+7.09, +9.07]$ $|$ $[-31.07, -6.16]$ & $[+1.60, +14.82]$ $|$ $[-32.48, -1.29]$ & $[+2.99, +15.40]$ $|$ $[-33.28, +2.30]$ \\
+ & \texttt{10+10 PV\_Add\_37F} vs.\ \texttt{PV kW} (\textbf{same \texttt{PV\_Add} scorer}, Cap.) & $+4.25$ & $[+3.80, +4.64]$ [$<0.001$] & $[-1.55, +10.23]$ [$0.172$] & $[-0.67, +9.88]$ [$0.090$] \\
+ & \texttt{10+10 Linear} vs.\ \texttt{PV kW} (\textbf{same \texttt{Linear} scorer}, Cap.) & $+4.38$ & $[+3.89, +4.85]$ [$<0.001$] & $[-2.00, +10.42]$ [$0.165$] & $[-0.70, +9.57]$ [$0.109$] \\
+ & \texttt{10+10 PV/HU} vs.\ \texttt{PV kW} (\textbf{same \texttt{Linear} scorer}, Cap.) & $+3.79$ & $[+3.40, +4.20]$ [$<0.001$] & $[-2.95, +9.82]$ [$0.256$] & $[-1.97, +9.57]$ [$0.169$] \\
+ & \texttt{10+10 PV\_Add\_37F + PV\_Add} vs.\ \texttt{Rule\_PV\_kW + Lin.} (Cap.) & $+4.75$ & $[+4.09, +5.35]$ [$<0.001$] & $[-0.96, +10.65]$ [$0.113$] & $[-0.13, +10.35]$ [$0.058$] \\
+ & \texttt{10+10 PV\_Add\_37F + PV\_Add} vs.\ \texttt{10+10 Linear + Lin.} (Cap.) & $+0.37$ & $[-0.15, +0.90]$ [$0.156$] & $[-1.77, +2.44]$ [$0.686$] & $[-0.90, +3.31]$ [$0.227$] \\
+ & \texttt{PV\_Add\_37F (Own)} vs.\ \texttt{Rule\_PV\_per\_HU + Lin.} (Cap.) & $+1.44$ & $[+0.79, +2.11]$ [$<0.001$] & $[-3.63, +6.34]$ [$0.549$] & $[-0.49, +4.13]$ [$0.122$] \\
+ & \quad --- Mean FA $\Delta$ ($11.37 \to 8.38$) & $\mathbf{-2.99}$ & $[-7.39, +0.37]$ [$0.104$] & $[-4.82, -1.30]$ [$0.001$] & $[-4.84, -0.62]$ [$0.016$] \\
+ & \quad --- P90 FA $\Delta$ ($18.94 \to 14.23$) & $-4.71$ & $[-13.77, +2.13]$ [$0.263$] & $[-10.47, -0.08]$ [$0.040$] & $[-15.43, +2.52]$ [$0.123$] \\
+ & \texttt{Full\_Env\_37F (Own)} vs.\ \texttt{Rule\_PV\_per\_HU + Lin.} (Cap.) & $\mathbf{+2.24}$ & $[+1.45, +3.17]$ [$<0.001$] & $[-3.72, +7.70]$ [$0.446$] & $[+0.01, +4.61]$ [$0.049$] \\
+ & \quad --- Mean FA $\Delta$ $|$ P90 FA $\Delta$ ($18.94 \to 12.69$) & $\mathbf{-3.31}$ $|$ $\mathbf{-6.26}$ & $[-8.26, +0.38]$ $|$ $[-16.27, +0.96]$ & $[-6.17, -1.06]$ $|$ $[-20.96, +0.39]$ & $[-5.60, -0.64]$ $|$ $[-20.96, 0.00]$ \\
+ & \texttt{PV\_Add\_37F (Own)} vs.\ \texttt{S0\_PV\_HU (Own)} (Cap.) & $\mathbf{+1.33}$ & $[+0.63, +2.02]$ [$<0.001$] & $[-0.12, +3.92]$ [$0.109$] & $[+0.08, +4.55]$ [$0.038$] \\
+ & \quad --- Mean FA $\Delta$ ($10.95 \to 8.38$) & $\mathbf{-2.57}$ & $[-6.44, +0.37]$ [$0.106$] & $[-4.38, -1.03]$ [$<0.001$] & $[-5.17, -0.99]$ [$<0.001$] \\
+ & \quad --- P90 FA $\Delta$ ($18.94 \to 14.23$) & $\mathbf{-4.71}$ & $[-14.05, +1.53]$ [$0.147$] & $[-9.89, -1.25]$ [$0.001$] & $[-18.62, -1.04]$ [$0.021$] \\
+ & \texttt{Full\_Env\_37F (Own)} vs.\ \texttt{S0\_PV\_HU (Own)} (Cap.) & $\mathbf{+2.13}$ & $[+1.32, +2.99]$ [$<0.001$] & $[-1.49, +6.00]$ [$0.260$] & $[+0.37, +5.15]$ [$0.012$] \\
+ & \quad --- Mean FA $\Delta$ $|$ P90 FA $\Delta$ ($18.94 \to 12.69$) & $\mathbf{-2.89}$ $|$ $\mathbf{-6.26}$ & $[-7.21, +0.38]$ $|$ $[-16.69, +0.84]$ & $[-5.74, -0.88]$ $|$ $[-20.96, -0.78]$ & $[-5.82, -0.82]$ $|$ $[-20.96, -1.04]$ \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{4-Cell \&\\Nominal\\($\alpha_{\text{nom}} = 1\%$)}} & Cons.\ Fixed \texttt{S0} List: \texttt{PV\_Add\_37F} vs.\ \texttt{Lin.} Scorer [Cap. $|$ P90 FA] & $+0.44$ $|$ $\mathbf{-4.71}$ & $[-0.10, +0.94]$ $|$ $[-13.98, +1.53]$ & $[+0.09, +0.78]$ $|$ $[-9.70, -1.45]$ & $[+0.04, +0.77]$ $|$ $[-9.70, -0.31]$ \\
+ & Cons.\ Fixed \texttt{Lin.} Scorer: \texttt{PV\_Add\_37F} vs.\ \texttt{S0} List [Cap. $|$ P90 FA] & $+1.04$ $|$ $-0.94$ & $[+0.83, +1.31]$ $|$ $[-6.53, 0.00]$ & $[-0.42, +3.86]$ $|$ $[-5.20, +1.70]$ & $[0.00, +4.15]$ $|$ $[-15.76, 0.00]$ \\
+ & Nom.\ \texttt{10+10 PV\_Add\_37F} vs.\ \texttt{PV kW} (same \texttt{PV\_Add} scorer, Cap.) & $+5.13$ & $[+4.61, +5.65]$ [$<0.001$] & $[-2.15, +12.56]$ [$0.172$] & $[-0.86, +11.98]$ [$0.088$] \\
+ & Nom.\ \texttt{PV\_Add\_37F (Own)} vs.\ \texttt{S0\_PV\_HU (Own)} [Cap. $|$ P90 FA] & $\mathbf{+2.15}$ $|$ $\mathbf{-6.92}$ & $[+1.62, +2.77]$ $|$ $[-13.09, +1.52]$ & $[-0.11, +6.03]$ $|$ $[-11.09, -0.94]$ & $[+0.29, +6.04]$ $|$ $[-18.52, -0.83]$ \\
+ & Nom.\ \texttt{Full\_Env\_37F (Own)} vs.\ \texttt{S0\_PV\_HU (Own)} [Cap. $|$ P90 FA] & $\mathbf{+3.07}$ $|$ $\mathbf{-10.52}$ & $[+2.41, +3.91]$ $|$ $[-18.20, +0.96]$ & $[-1.45, +8.18]$ $|$ $[-15.60, -2.18]$ & $[+0.54, +6.55]$ $|$ $[-20.80, -3.12]$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\end{landscape}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{| \texttt{37F} sensitivity check: side-by-side fixed versus retargeted Stage-1/Stage-2 multi-endpoint propagation ($K = 20$; \texttt{r9\_multi\_endpoint\_e2e\_stage1\_stage2.csv}; Exp-4 placebo DiD details in Table~S17 and Supp.\ Note~4)}}
+\label{tab:s10_endpoints}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{llrrrrrr}
+\toprule
+Endpoint Definition \& Shortlist Mode ($n = 49$ Candidates) & Metric ($\alpha = 0.005$ Stage-2) & \texttt{Rule\_PV\_kW} & \texttt{Rule\_PV\_per\_HU} & \texttt{S0\_PV\_HU} & \texttt{PV\_Add\_37F} & \texttt{Full\_Env\_37F} & \texttt{Guardrail 10+10} \\
+\midrule
+1.\ Per-HU Peak ($P_{\min}/N_{\text{HU}} \le -1.0$\,kW\,HU$^{-1}$) & Stage-1 Cap.\ ($61{,}397$\,h; Hits) & 47.1\% (9) & 57.6\% (14) & 57.9\% (14) & 59.2\% (15) & \textbf{60.0\%} (16) & 53.7\% (12) \\
+\quad (strict $\text{n\_min}=60$: $61{,}288$\,h, $\le 0.06$\,pp diff) & Stage-2 E2E Cap.\ [P90 FA d] & 22.2\% [31.5] & 28.9\% [18.9] & 29.0\% [18.9] & 30.3\% [14.2] & \textbf{31.1\%} [\textbf{12.7}] & 26.9\% [29.1] \\
+\midrule
+2a.\ Complete-60m $\ge 50\%$ Rev.-Record Share & Stage-1 Cap.\ ($51{,}806$\,h) & 49.8\% (9) & 57.0\% (14) & 57.4\% (13) & 59.7\% (14) & \textbf{60.4\%} (15) & 55.2\% (12) \\
+\quad ($\text{rev\_mins}\ge 30$, $P_{\text{mean}}/N_{\text{HU}}\le -0.5$; \textbf{fixed $P_{\min}$ list}) & Stage-2 E2E Cap.\ [P90 FA d] & 23.0\% [21.6] & 27.5\% [30.1] & 27.4\% [30.1] & 28.9\% [14.2] & \textbf{29.3\%} [\textbf{13.5}] & 26.6\% [18.9] \\
+\midrule
+2b.\ Complete-60m $\ge 50\%$ Rev.-Record Share & Stage-1 Cap.\ ($51{,}806$\,h) & 49.8\% (9) & 57.0\% (14) & 55.6\% (12) & \textbf{57.3\%} (13) & 53.8\% (11) & 53.7\% (11) \\
+\quad (\textbf{$P_{\text{mean}}$-retargeted Stage-1 \& Stage-2}: inversion vs.\ 2a) & Stage-2 E2E Cap.\ [P90 FA d] & 23.0\% [21.6] & \textbf{27.5\%} [30.1] & 26.4\% [21.6] & 27.3\% [\textbf{17.0}] & 25.6\% [21.1] & 25.4\% [18.9] \\
+\midrule
+3a.\ Unnormalized Bulk Export ($P_{\min} \le -50$\,kW) & Stage-1 Cap.\ ($18{,}023$\,h; Hits) & 74.6\% (\textbf{16}) & 58.4\% (12) & 66.8\% (13) & 67.6\% (13) & 68.0\% (13) & \textbf{74.6\%} (15) \\
+\quad (single locked per-HU shortlist) & Stage-2 E2E Cap.\ (Cons.\ / Nom.) & 22.8 / 28.7\% & 16.3 / 20.2\% & 20.7 / 25.7\% & 21.2 / 26.2\% & 21.5 / 26.8\% & \textbf{23.8 / 29.5\%} \\
+\midrule
+3b.\ Unnormalized Bulk Export ($P_{\min} \le -50$\,kW) & Stage-1 Cap.\ [Worst P99] & 74.6\% [67.8] & 58.4\% [89.6] & \textbf{75.4\%} [\textbf{64.7}] & 73.8\% [\textbf{64.7}] & 74.0\% [\textbf{64.7}] & 73.8\% [\textbf{64.7}] \\
+\quad (unnormalized kW-retargeted Stage-1 \& Stage-2) & Stage-2 E2E Cap.\ (Cons.\ / Nom.) & 22.8 / 28.7\% & 16.3 / 20.2\% & 23.1 / 29.0\% & 23.6 / 29.3\% & \textbf{23.9 / 29.9\%} & 23.6 / 29.3\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\clearpage
+\begin{table}[htbp]
+\centering
+\renewcommand{\thetable}{S11A}
+\caption{\textbf{| Primary 30-feature daylight-gated per-feeder false-alarm attribution and 20-feeder vs.\ 18-substation clustered sign tests on the fixed \texttt{S0\_PV\_HU} Top-20 shortlist ($\alpha_{\text{nom}} = 0.005$ + ceil)}}
+\label{tab:s11_audit}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}rrrrrrrrrrrrr@{}}
+\toprule
+Feeder & Sub & Valid d & Lin FA d & PVA FA d & FE FA d & Lin d/yr & PVA d/yr & FE d/yr & Lin Ev.\ FP h & FE Ev.\ FP h & Lin NM d & FE NM d \\
+\midrule
+\csname @@input\endcsname "generated_tables_v34/table_s11a_v34_per_feeder.tex"
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\addtocounter{table}{-1}
+\renewcommand{\thetable}{S11B}
+\caption{\textbf{| Auditable daylight-gated weekly-batch Stage-2 state-machine trace: Feeder~38 (canonical \texttt{PV\_Add\_30F}, $\alpha_{\text{nom}} = 0.005$, $\gamma_{\text{wk}} = 0.07$)}}
+\label{tab:s11b_trace}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}rlrrrrrrrrr@{}}
+\toprule
+Week $w$ & Mon Start (UTC) & $|\mathcal{B}|_\text{pre}$ & $\alpha_{38,w}$ & $q_{38,w}$ & $\tau_{38,w}$ & $n_{\text{neg},w}$ & $\text{FP}_w$ & Alerts & $\alpha_{38,w+1}$ & $|\mathcal{B}|_\text{post}$ \\
+\midrule
+\csname @@input\endcsname "generated_tables_v34/table_s11b_v34_feeder38_trace.tex"
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\addtocounter{table}{-1}
+\renewcommand{\thetable}{S11C}
+\caption{\textbf{| Outlier feeders (104, 71, 101, 153) and six excluded zero-housing-unit commercial feeders (Year-1/Year-2 profile)}}
+\label{tab:s11c_outliers}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}rlrrrrrrrrrrrrr@{}}
+\toprule
+Fdr & Role & Sub & Yr & Hours & HU & Comm & PV kW & Bat kW & HP kW & $P_{\text{mean}}$ kW & P99 Exp.\ kW & Rev h ($<0$) & Ep.A h & $I_{\max}$ P99 (A) \\
+\midrule
+\csname @@input\endcsname "generated_tables_v34/table_s11c_v34_outliers_comm.tex"
+\bottomrule
+\end{tabular}}
+\end{table}
+\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{table}{11}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{| Feature-visibility sensitivity comparing primary daylight-gated 30-feature models (excluding undocumented \texttt{g0}--\texttt{g6}) against 37-feature models ($+$ \texttt{g0}--\texttt{g6}; valid-day-weighted pooled metrics)}}
+\label{tab:s12_no_g0g6}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Pipeline & Scorer & Dual RMSE (kW) & Top-20 Ov. & S1 Cap.\ (PW) & Cons.\ Cap. & Nom.\ Cap. & Worst P99 (kW) & Mean FA d & P90 FA d & Tot.\ FA d \\
+\midrule
+\csname @@input\endcsname "generated_tables_v34/table_s12_v34_no_g0g6.tex"
+\midrule
+\multicolumn{11}{l}{Denominator note: Stage-1 PW capture uses the 351-day post-warmup window ($58{,}375$\,h; full Year-2 $61{,}397$\,h differs by $\le 0.12$\,pp); Mean FA matches valid-day-weighted Main Table~3.} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\clearpage
+\begin{landscape}
+{\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{longtable}{@{}llrrrrrrr@{}}
+\caption{\textbf{| Complete 33-row primary \texttt{30F} (excluding \texttt{g0}--\texttt{g6}) daylight-gated conservative paired three-scope bootstrap 95\% CIs (unadjusted) and programmatically verified Holm--Bonferroni adjusted $P_{\text{Holm}}$ ($B = 10{,}000$; conditional on fixed Year-1 fits; raw mid-$P$ and centered null $P$ archived in \texttt{v34\_paired\_bootstrap\_cis\_33row.csv}), plus Harrell--Davis smoothed P90 contrasts}}
+\label{tab:s13_30f_cis}\\
+\toprule
+Primary \texttt{30F} Contrast ($\alpha_{\text{nom}} = 0.005$ + ceil, $B=10{,}000$) & Metric & $\Delta$ & 14-d Block CI & Block $P_{\text{Holm}}$ & Fixed-List Sub.\ CI & Fixed $P_{\text{Holm}}$ & Sub.\ Re-Rank 95\% CI & Re-Rank $P_{\text{Holm}}$ \\
+\midrule
+\endfirsthead
+\multicolumn{9}{l}{\footnotesize\textbf{Supplementary Table S13 (continued) |} Primary 33-row three-scope paired bootstrap CIs, $P_{\text{Holm}}$, and Harrell--Davis P90 contrasts} \\
+\toprule
+Primary \texttt{30F} Contrast ($\alpha_{\text{nom}} = 0.005$ + ceil, $B=10{,}000$) & Metric & $\Delta$ & 14-d Block CI & Block $P_{\text{Holm}}$ & Fixed-List Sub.\ CI & Fixed $P_{\text{Holm}}$ & Sub.\ Re-Rank 95\% CI & Re-Rank $P_{\text{Holm}}$ \\
+\midrule
+\endhead
+\midrule
+\multicolumn{9}{r}{\footnotesize\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\csname @@input\endcsname "generated_tables_v34/table_s13_v34_33row_holm.tex"
+\end{longtable}}
+\noindent\footnotesize Note: Primary contrast designated in this study is \texttt{Own: PV\_Add\_30F vs PV\_kW+Lin} (\texttt{capture\_pp}, \vSThirteenPrimDelta\,pp); remaining 32 contrasts use the identical shared $B=10{,}000$ bootstrap stream (Holm--Bonferroni $P_{\text{Holm}}$ survivors at $<0.05$: $\vHolmBlkSurv/33$ block, $\vHolmFixSurv/33$ fixed-list, $\vHolmRerSurv/33$ re-rank). Harrell--Davis smoothed P90 contrasts (\texttt{hd\_p90}) are computed over the identical draws \cite{harrell1982quantile}. Raw mid-$P$ and centered null bootstrap $P$-values are archived in \texttt{v34\_paired\_bootstrap\_cis\_33row.csv}.
+
+\clearpage
+\begin{table}[htbp]
+\centering
+\caption{\textbf{| Time Alignment, DST Hour Audit, Full-Fleet $N=194$ and $N=200$ Spearman Rank Correlations (substation 95\% CIs), and Protocol Denominator Ledger across Main and Supplementary Tables}}
+\label{tab:s14_ledger}
+\scriptsize
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+Year / Cohort & Start Weekday & Feeders ($N$) & Span & Med.\ Valid Days & 24\,h Days & 23\,h DST/Gap & 25\,h DST \\
+\midrule
+\csname @@input\endcsname "generated_tables_v34/table_s14_v34_time_and_spearman.tex"
+\midrule
+\multicolumn{8}{l}{\textit{Unified Protocol \& Main-Table Cross-Reference Ledger:}} \\
+\multicolumn{8}{l}{Main Table~2 \& Fig.~3a: Dual Space+Time LSO (Y1 Low-PV 86 $\to$ Y2 Hi-PV 49, 43 subs, canonical 30F \texttt{Additive\_LR\_24F} vs.\ \texttt{S0} vs.\ Trees, $426{,}272$\,h).} \\
+\multicolumn{8}{l}{Main Table~3 \& Figs.~1c, 4a, 5c--e, S11A, S13: Primary daylight-gated $K=20$ 15-pipeline replay ($61{,}397$\,h full Y2; $58{,}375$\,h post-warmup 351\,d; $0$\,h night FP; $B=10{,}000$).} \\
+\multicolumn{8}{l}{Main Table~4 \& Fig.~5a--b: Daylight-gated Stage-2 baselines (Climatology, Clear-Sky, NWP-24h, Online OLS, 1-h lag) and Ex-Post Pooled vs.\ Per-Feeder 0.60\% FPR.} \\
+\multicolumn{8}{l}{Main Table~5 \& Fig.~1b, 4b, S15A--S15B: Same-scorer cross-budget dominance ($K=8$--$28$ Hi-49; Mod-48 \& DisjointSub-31; cluster + deduplicated sub-80\% subsampling).} \\
+\multicolumn{8}{l}{Tables~S12, S3--S7, S9--S10: 30F vs.\ 37F visibility sensitivity ($P_{\text{mean}}/P_{\min}$), co-subsampling controls, High-HP P95, and retargeting checks.} \\
+\multicolumn{8}{l}{Fig.~6 \& Table~S17: Experiment~4 canonical 30F PV-step staleness ($n=23$, 21 subs, $37{,}164$\,h $I_{\text{GHI}}\ge 300$, Holm $m=7$, 5-fold LSO OOF 30-d placebo DiD).} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\clearpage
+\renewcommand{\thetable}{S15A}
+{\scriptsize
+\setlength{\tabcolsep}{5.0pt}
+\begin{longtable}{@{}rllrrrrrr@{}}
+\caption{\textbf{| Primary \texttt{30F} daylight-gated cross-budget trade-offs on High-PV 49 ($K \in \{8, 12, 16, 20, 24, 28\}$) under fixed \texttt{S0\_PV\_HU} and \texttt{PV\_Add\_30F} scorers ($\alpha_{\text{nom}} = 0.005$ + ceil; continued in Table~S15B)}}
+\label{tab:s15a_highpv49}\\
+\toprule
+Budget $K$ & Fixed Scorer & Placement Rule & S1 Cap.\ (\%) & Worst P99 (kW) & E2E Cap.\ (\%) & Mean FA (d/yr) & P90 FA (d/yr) & Tot.\ FA (d) \\
+\midrule
+\endfirsthead
+\multicolumn{9}{l}{\footnotesize\textbf{Supplementary Table S15A (continued) |} High-PV 49 cross-budget trade-offs ($K \in \{8, 12, 16, 20, 24, 28\}$)} \\
+\toprule
+Budget $K$ & Fixed Scorer & Placement Rule & S1 Cap.\ (\%) & Worst P99 (kW) & E2E Cap.\ (\%) & Mean FA (d/yr) & P90 FA (d/yr) & Tot.\ FA (d) \\
+\midrule
+\endhead
+\midrule
+\multicolumn{9}{r}{\footnotesize\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\csname @@input\endcsname "generated_tables_v34/table_s15a_v34_hipv_cross_budget.tex"
+\end{longtable}}
+\noindent\footnotesize Note: All rows hold the Stage-2 scorer (\texttt{S0\_PV\_HU} or \texttt{PV\_Add\_30F}) and unified $-1.0$\,kW\,HU$^{-1}$ endpoint fixed (Stage-1 threshold $\ge 0.50$\,kW\,HU$^{-1}$). \texttt{T0\_Weighted\_25f\_75p99} weakly Pareto-dominates \texttt{Rule\_PV\_kW} in \vTZeroDomMin--\vTZeroDomMax\% of substation cluster-bootstrap draws (\vTZeroSubEightyMin--\vTZeroSubEightyMax\% under without-replacement 80\% deduplicated subsampling) across $K=8$--$24$, before tapering to \vTZeroDomKTwoEight\% (\vTZeroSubEightyKTwoEight\% sub-80\%) at $K=28$ (total FA days \vKTwoEightTZeroFa\ vs.\ \vKTwoEightPvFa). Complete outputs archived in \texttt{results\_v34/v34\_cross\_budget\_same\_scorer.csv} and \texttt{v34\_cross\_budget\_substation\_bootstrap.csv}.
+
+\clearpage
+\addtocounter{table}{-1}
+\renewcommand{\thetable}{S15B}
+{\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{longtable}{@{}llrllrrrrr@{}}
+\caption{\textbf{| Primary \texttt{30F} daylight-gated cross-budget trade-offs on Moderate-PV 48 and its Substation-Disjoint Subset ($n = 31$, continued from Table~S15A) under fixed \texttt{S0\_PV\_HU} scoring ($\alpha_{\text{nom}} = 0.005$ + ceil; cluster bootstrap and deduplicated 80\% subsampling)}}
+\label{tab:s15b_modpv48}\\
+\toprule
+Cohort & Endpoint & $K$ & Placement Rule & Worst P99 (kW) & E2E Cap.\ (\%) & Mean FA (d/yr) & Tot.\ FA (d) & Weak Dom.\ (\%) & Sub-80\% Dom.\ (\%) \\
+\midrule
+\endfirsthead
+\multicolumn{10}{l}{\footnotesize\textbf{Supplementary Table S15B (continued) |} Moderate-PV 48 and Substation-Disjoint ($n=31$) cross-budget trade-offs} \\
+\toprule
+Cohort & Endpoint & $K$ & Placement Rule & Worst P99 (kW) & E2E Cap.\ (\%) & Mean FA (d/yr) & Tot.\ FA (d) & Weak Dom.\ (\%) & Sub-80\% Dom.\ (\%) \\
+\midrule
+\endhead
+\midrule
+\multicolumn{10}{r}{\footnotesize\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\csname @@input\endcsname "generated_tables_v34/table_s15b_v34_modpv_cross_budget.tex"
+\end{longtable}}
+\noindent\footnotesize Note: Evaluates both Moderate-PV 48 ($0$ shared feeders, $14$ shared substations with High-PV 49) and its strict substation-disjoint subgroup (\texttt{ModPV\_DisjointSub}, $n=31$, zero substation overlap) across unified $-1.0$\,kW\,HU$^{-1}$ and native $-0.5$\,kW\,HU$^{-1}$ endpoints. On \texttt{ModPV\_DisjointSub} at $K=16$ (unified $-1.0$), pure capacity ranking (\texttt{Rule\_PV\_kW}) beats \texttt{T0\_Weighted\_25f\_75p99} ($19.6$ vs.\ $33.5$\,kW) and halves unweighted \texttt{S0\_PV\_HU} P99 ($45.6$\,kW); deduplicated 80\% subsampling eliminates duplicate-substation Top-$K_b$ inflation ($47.2\%$ sub-80\% vs.\ $63.7\%$ cluster). Complete CSV archived in \texttt{results\_v34/v34\_modpv48\_cross\_budget.csv}.
+\renewcommand{\thetable}{S\arabic{table}}
+\end{landscape}
+
+\clearpage
+\setcounter{table}{15}
+\begin{table}[htbp]
+\centering
+\caption{\textbf{| Valid-day coverage threshold sensitivity on the fixed \texttt{S0\_PV\_HU} Top-20 shortlist (primary daylight-gated \texttt{30F}, conservative $\alpha_{\text{nom}} = 0.005$ + ceil and nominal $1.0\%$)}}
+\label{tab:s16_valid_day}
+\footnotesize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrlrrrr@{}}
+\toprule
+Regime & Min.\ Hrs/Day & $\ge 95\%$ Valid? & $N$ Feeders & Scorer & Valid Days & Tot.\ FA (d) & Mean FA (d/yr) & P90 FA (d/yr) \\
+\midrule
+\csname @@input\endcsname "generated_tables_v34/table_s16_v34_valid_day_rows.tex"
+\bottomrule
+\end{tabular}}
+\par\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+Note: Tightening daily validity from $\ge 1$\,h to 24\,h/day preserves ordering and magnitudes; requiring $\ge 95\%$ valid days ($n = 19$, excluding Feeder~71 which has $301/351$ valid post-warmup days at $\ge 1$\,h/day due to a multi-week telemetry outage) retains lower mean, P90, and total FA days for both residual models while confirming Feeder~71 contributes substantially to the P90 tail gap between \texttt{Full\_Env\_30F} and \texttt{PV\_Add\_30F}.
+\end{minipage}
+\end{table}
+
+\clearpage
+\begin{landscape}
+{\footnotesize
+\setlength{\tabcolsep}{5.0pt}
+\begin{longtable}{@{}llrrrrr@{}}
+\caption{\textbf{| Experiment~4 canonical 30-feature sensitivity across recorded PV-registry step updates, 7-contrast Holm-adjusted family ($B=10{,}000$), Shapley decomposition, simulated delay, and out-of-sample 5-fold LSO 30-day pre-step placebo DiD (target $P_{\text{mean}}$, $n = 23$ feeders across 21 unseen substations, $37{,}164$\,h with $I_{\text{GHI}} \ge 300$\,W\,m$^{-2}$)}}
+\label{tab:s17_exp4}\\
+\toprule
+Scenario / Lag & Stale Hi-Irr.\ Hrs (Subs) & Additive LR (24F) & Bilinear $\mathrm{S_0}$ & Direct 30F & PV+HU 30F & Full-env.\ 30F \\
+\midrule
+\endfirsthead
+\multicolumn{7}{l}{\footnotesize\textbf{Supplementary Table S17 (continued) |} Experiment~4 canonical 30F registry staleness, Holm contrasts, and OOF placebo DiD} \\
+\toprule
+Scenario / Lag & Stale Hi-Irr.\ Hrs (Subs) & Additive LR (24F) & Bilinear $\mathrm{S_0}$ & Direct 30F & PV+HU 30F & Full-env.\ 30F \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r}{\footnotesize\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\csname @@input\endcsname "generated_tables_v34/table_s17_v34_exp4_30f.tex"
+\end{longtable}}
+\noindent\footnotesize Note: Unadjusted 95\% CIs are paired with 7-contrast Holm--Bonferroni adjusted $P_{\text{Holm}}$ across the 21 unseen substations ($B=10{,}000$; all $P_{\text{Holm}} \ge 0.252$ given $n=21$ clusters). Out-of-sample pre-step placebo difference-in-differences contrasts compare $[-60, -30)$\,d against $[-30, 0)$\,d on the 23 unseen treated feeders versus 51 PV-invariant control feeders across 37 non-focal substations evaluated strictly out-of-fold via five-fold substation-grouped LSO CV.
+\end{landscape}
+
+\clearpage
+\section*{Supplementary Note 5: Protocol Harmonisation, Multiplicity Families, Alignment, and Consistency Audits}
+\begin{itemize}\sloppy
+\item \textbf{Unified Canonical Protocol Harmonisation:} Early exploratory analyses established FeederBW v1.1 co-location (64.5\%), LSO transfer protocols, the 30-feature canonical matrix (excluding seven undocumented BDEW commercial columns g0--g6), cross-budget tradeoffs, and swapped-year and overlapping-support confirmations. Release \texttt{v34.0} consolidates all experiments under one deterministic execution pipeline (LightGBM row-wise deterministic execution across four threads, seed 42, \vNumCsvFiles\ output CSVs verified by MD5 manifest), enforcing uniform physical daylight gating ($0$\,h nighttime false positives across every Stage-2 scorer in both Year~2 and Year~1), tabulating both 24-h and daylight FPRs, evaluating all three canonical 30F scorers in the ACI vs.\ RollingQuantile calibration audit (Table~S8), auditing 3-feature and 24-feature additive linear models across unscaled Ridge, exact OLS, and standardized Ridge ($<0.0002$\,kW difference; Table~S20), pairing cluster bootstrap with without-replacement 80\% deduplicated substation subsampling, disclosing Low-PV Year-1 zero-censoring alongside non-censored Year-1 five-fold LSO CV and full Year-2 $w_f \in [0,1]$ sweeps (Table~S22), expanding multi-endpoint audits to reverse-export $I_{\max}$, power factor, phase unbalance, and 50-substation masked reverse-flow hours (Table~S23), and executing out-of-sample five-fold LSO placebo DiD in Experiment~4 (Table~S17).
+\item \textbf{Complete Multiplicity Family Enumeration:} (i) Primary 33-row Stage-1$\to$2 contrast family (Table~S13, $m=33$, $B=10{,}000$, Holm-adjusted per scope); (ii) Same-scorer placement family (Table~S18, $m=15$, shared $B=10{,}000$ draw stream, Holm-adjusted per scope, plus Schuirmann TOST $\pm 2.0$\,pp \cite{schuirmann1987tost}); (iii) Overlapping-support \texttt{Res194} five-fold family across direct same-scorer and multi-objective contrasts (Table~S19B, $K \in \{20, 40, 80\}$, $B=10{,}000$, plus TOST $\pm 2.0$\,pp); (iv) Experiment~4 registry-staleness 7-contrast family across $n=21$ clusters (Table~S17, $B=10{,}000$, Holm-adjusted $P_{\text{Holm}}$).
+\item \textbf{17,542\,h UTC Span and ICON-D2 Time Alignment:} Published FeederBW v1.1 \texttt{weather\_data.parquet} supplies pre-deaccumulated hourly direct and diffuse radiation from \texttt{2023-03-31 22:00 UTC} to \texttt{2025-03-31 21:00 UTC} ($17{,}544$\,h exact local CEST 2-year span). Because asset snapshots begin at \texttt{2023-04-01 00:00 UTC}, backward \texttt{merge\_asof} excludes the two pre-midnight UTC hours on 31 March 2023, yielding $17{,}542$\,h UTC ($200 \times 17{,}542 = 3{,}508{,}400$ possible feeder-hours; alignment checks across Saturday 1 April 2023 vs.\ Monday 1 April 2024 appear in Table~S14). Fleet-mean active power vs.\ $I_{\text{GHI}}$ cross-correlation peaks strictly at lag 0\,h ($r(P_{\min}, I_{\text{GHI}}) = -0.8778$ at 0\,h vs.\ $-0.8373$ at $-1$\,h and $-0.8488$ at $+1$\,h; $r(P_{\text{mean}}, I_{\text{GHI}}) = -0.7463$ at 0\,h).
+\item \textbf{Feeder-Level Mechanistic Verification of Concentration and Calibration Tail Effects:} First, under ex-post $0.60\%$ pooled static-FPR thresholding on fixed $\mathrm{S_0}$ Top-20, PV+HU and Full-env.\ tree residuals concentrate residual false-positive hours onto heavy-tail Feeder~104, shifting order-statistic P90 down relative to $\mathrm{S_0}$ ($2.91$ vs.\ $8.84$\,d) even as Harrell--Davis smoothed P90 \cite{harrell1982quantile} rises ($14.5$ vs.\ $13.3$\,d) because of tail concentration (feeder-specific $0.60\%$ FPR equalization in Main Table~4 resolves this distortion). Second, tied feeder sums explain discrete order-statistic plateaus across tight budgets where swapped candidates yield identical non-event FA day totals. Third, in Table~S8, after consecutive fault-free winter weeks, conservative weekly ACI $\alpha_w$ drifts gently above $2/337$, temporarily exiting $q \equiv 1.000$ rolling-maximum degeneracy during spring onset across all three scorers ($\mathrm{S_0}$, \texttt{PV\_Add\_30F}, and \texttt{Full\_Env\_30F}), whereas unadjusted rolling quantiles remain pinned at $q \equiv 1.000$ all year.
+\end{itemize}
+
+\clearpage
+\begin{landscape}
+\setcounter{table}{17}
+\begin{table}[htbp]
+\centering
+\caption{\textbf{| Complete 15-member same-scorer placement Holm--Bonferroni family (shared $B = 10{,}000$ draw stream), 20-seed paired mean $\pm$ SD [min, max] audit, and TOST equivalence test ($\pm 2.0$\,pp margin on primary substation re-rank 90\% CI)}}
+\label{tab:s18_same_scorer}
+\scriptsize
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}rllrrrrl@{}}
+\toprule
+$K$ & Roster Contrast (A vs.\ B) & Fixed Scorer & $\Delta$ (pp) & 14-d Block 95\% CI & Sub.\ Re-Rank 95\% CI & Re-Rank $P_{\text{Holm}}$ & Re-Rank 90\% CI (TOST $\pm 2$\,pp) \\
+\midrule
+\csname @@input\endcsname "generated_tables_v34/table_s18_v34_same_scorer_15row.tex"
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\clearpage
+\renewcommand{\thetable}{S19A}
+{\scriptsize
+\setlength{\tabcolsep}{5.0pt}
+\begin{longtable}{@{}rllrrrrrr@{}}
+\caption{\textbf{| Co-Primary \texttt{Res194} five-fold LSO (30F, 194 residential feeders, 116 substations) OOF $P_{\min}$ RMSE and non-saturated placement budgets $K \in \{20, 40, 80\}$ under both \texttt{S0\_PV\_HU} and \texttt{PV\_Add\_30F} Stage-2 scorers}}
+\label{tab:s19a_res194_rmse}\\
+\toprule
+$K$ (\%) & Roster Rule & Stage-2 Scorer & S1 Cap.\ (\%) & Worst P99 (kW) & Cons.\ Cap.\ (\%) & FA Mean & P90 FA & Tot.\ FA (d) \\
+\midrule
+\endfirsthead
+\multicolumn{9}{l}{\footnotesize\textbf{Supplementary Table S19A (continued) |} \texttt{Res194} five-fold LSO placement across $K \in \{20, 40, 80\}$ under both \texttt{S0\_PV\_HU} and \texttt{PV\_Add\_30F} scorers} \\
+\toprule
+$K$ (\%) & Roster Rule & Stage-2 Scorer & S1 Cap.\ (\%) & Worst P99 (kW) & Cons.\ Cap.\ (\%) & FA Mean & P90 FA & Tot.\ FA (d) \\
+\midrule
+\endhead
+\midrule
+\multicolumn{9}{r}{\footnotesize\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\csname @@input\endcsname "generated_tables_v34/table_s19a_v34_res194.tex"
+\end{longtable}}
+
+\clearpage
+\addtocounter{table}{-1}
+\renewcommand{\thetable}{S19B}
+{\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{longtable}{@{}rlp{6.8cm}rrrrrrr@{}}
+\caption{\textbf{| Co-Primary \texttt{Res194} five-fold LSO (30F) $K \in \{20, 40, 80\}$ substation re-rank bootstrap CIs ($B = 10{,}000$, 116 substations; direct same-scorer roster contrasts separated from end-to-end contrasts), TOST equivalence ($\pm 2.0$\,pp), deduplicated 80\% subsampling dominance, and per-fold verification}}
+\label{tab:s19b_res194_k80}\\
+\toprule
+$K$ & Scope & Roster / Pipeline Contrast (A vs.\ B) & Cap.\ $\Delta$ & Re-Rank 95\% CI & Raw $P$ & $P_{\text{TOST}}$ & FA $\Delta$ & $P_{\text{FA}}$ & Weak / Sub80 (\%) \\
+\midrule
+\endfirsthead
+\multicolumn{10}{l}{\footnotesize\textbf{Supplementary Table S19B (continued) |} \texttt{Res194} five-fold LSO CIs, TOST equivalence, and per-fold verification} \\
+\toprule
+$K$ & Scope & Roster / Pipeline Contrast (A vs.\ B) & Cap.\ $\Delta$ & Re-Rank 95\% CI & Raw $P$ & $P_{\text{TOST}}$ & FA $\Delta$ & $P_{\text{FA}}$ & Weak / Sub80 (\%) \\
+\midrule
+\endhead
+\midrule
+\multicolumn{10}{r}{\footnotesize\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\csname @@input\endcsname "generated_tables_v34/table_s19b_v34_res194_cis.tex"
+\end{longtable}}
+
+\clearpage
+\addtocounter{table}{-1}
+\renewcommand{\thetable}{S19C}
+{\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{longtable}{@{}rllrrrrrrr@{}}
+\caption{\textbf{| Daylight-gated Swapped-Year Independent Confirmation (Train Year-2 Low-PV 86 $\to$ Test Year-1 High-PV 49, frozen $T_{0,\text{swap}} = \text{\texttt{2023-04-01}}$, Stage-1 weather strictly Year-2 training; $0$\,h nighttime FP across all rows) and Stage-2 Scorers on Fixed $\mathrm{S_0}$ Top-20}}
+\label{tab:s19c_swapped}\\
+\toprule
+$K$ / Stage & Placement Rule / Scorer & Scorer / Split & S1 / AUROC & P99 / AUPRC & Cons.\ Cap. & FA Mean & P90 FA & Tot.\ FA (d) & Clust/Sub80 or DayFPR \\
+\midrule
+\endfirsthead
+\multicolumn{10}{l}{\footnotesize\textbf{Supplementary Table S19C (continued) |} Daylight-gated Swapped-Year ($Y_2 \to Y_1$) cross-budget and Stage-2 confirmation} \\
+\toprule
+$K$ / Stage & Placement Rule / Scorer & Scorer / Split & S1 / AUROC & P99 / AUPRC & Cons.\ Cap. & FA Mean & P90 FA & Tot.\ FA (d) & Clust/Sub80 or DayFPR \\
+\midrule
+\endhead
+\midrule
+\multicolumn{10}{r}{\footnotesize\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\csname @@input\endcsname "generated_tables_v34/table_s19c_v34_swapped_y2_y1.tex"
+\end{longtable}}
+\renewcommand{\thetable}{S\arabic{table}}
+\end{landscape}
+
+\clearpage
+\setcounter{table}{19}
+\begin{table}[htbp]
+\centering
+\caption{\textbf{| Stage-1 design ablations (Year-1 calendar source, linear baselines including Additive LR 24F, battery rules, Stage-1 excess cutoff sweep including $0.25$\,kW\,HU$^{-1}$ reversal, Ep.A threshold sweep, and Ridge standardization / OLS audit)}}
+\label{tab:s20_ablations}
+\scriptsize
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Ablation Family & Variant & Fixed PV+HU 30F / Unsc.\ Ridge & Secondary / OLS ($\lambda=0$) & $\Delta$ (pp) / Std.+Ridge & Auxiliary Metric \\
+\midrule
+\csname @@input\endcsname "generated_tables_v34/table_s20_v34_ablations.tex"
+\bottomrule
+\end{tabular}}
+\end{table}
+
+{\scriptsize
+\setlength{\tabcolsep}{6.0pt}
+\begin{longtable}{@{}lrl@{}}
+\caption{\textbf{| Deterministic output CSV provenance and verified MD5 checksum manifest (\vNumCsvFiles\ canonical data files in \texttt{results\_v34/})}}
+\label{tab:s21_md5}\\
+\toprule
+Canonical Output CSV & Exact Bytes & Verified MD5 Checksum \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\footnotesize\textbf{Supplementary Table S21 (continued) |} Deterministic CSV MD5 checksum manifest (\texttt{results\_v34/})} \\
+\toprule
+Canonical Output CSV & Exact Bytes & Verified MD5 Checksum \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\footnotesize\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\csname @@input\endcsname "generated_tables_v34/table_s21_v34_md5_manifest.tex"
+\end{longtable}}
+
+\clearpage
+\begin{landscape}
+{\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{longtable}{@{}p{4.8cm}p{5.2cm}p{4.8cm}p{4.4cm}p{4.6cm}@{}}
+\caption{\textbf{| Additional robustness checks: block-length sensitivity ($7, 14, 28$\,d with block counts and remainders), non-censored vs.\ censored Year-1 five-fold LSO CV weight sweep, complete Year-2 High-PV $w_f \in [0,1]$ cross-budget sweep, and Stage-2 day-ahead NWP GHI noise stress test ($\sigma_{\text{GHI}} \in \{0.00, 0.15, 0.25\}$)}}
+\label{tab:s22_block_prelock_noise}\\
+\toprule
+Sensitivity Audit & Parameter / Scorer & Metric 1 & Metric 2 & Metric 3 \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\footnotesize\textbf{Supplementary Table S22 (continued) |} Block-length, non-censored Year-1 weight pre-lock, Year-2 $w_f$ sweep, and NWP noise sensitivity} \\
+\toprule
+Sensitivity Audit & Parameter / Scorer & Metric 1 & Metric 2 & Metric 3 \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\footnotesize\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\csname @@input\endcsname "generated_tables_v34/table_s22_v34_block_prelock_noise.tex"
+\end{longtable}}
+
+\clearpage
+\begin{table}[htbp]
+\centering
+\caption{\textbf{| Direct Stage-1 multi-endpoint audit across $P_{\min}$, 60-min $P_{\text{mean}}$, top-5\% $I_{\max}$, reverse-export top-5\% $I_{\max}$, and top-5\% apparent power $S$ ($K=20$, High-PV 49 cohort), plus 50 multi-feeder substation reverse-flow aggregation diversity}}
+\label{tab:s23_imax_s_substation}
+\footnotesize
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Placement Rule & Subs & Ep.A $P_{\min}$ (\%) & 60m $P_{\text{mean}}$ (\%) & Top-5\% $I_{\max}$ (\%) & $I_{\max}$ Rev.\ (\%) & Top-5\% $S$ (\%) & Worst P99 (kW) & Worst $I_{\max}$ (A) & Worst $S$ (kVA) \\
+\midrule
+\csname @@input\endcsname "generated_tables_v34/table_s23_v34_imax_s_substation.tex"
+\bottomrule
+\end{tabular}}
+\par\vspace{5pt}
+\begin{minipage}{\linewidth}
+\footnotesize
+\textbf{50 Multi-Feeder Substation Aggregation \& Winter-Import $I_{\max}$ Attribution:} Across the 50 multi-feeder substations ($129$ metered circuits), net hourly substation reverse-export energy totals \vMultiSubNetMwh\,MWh versus \vMultiSubGrossMwh\,MWh gross feeder-head reverse export (\textbf{\vMultiSubCancelPct\% energy cancellation}), and \textbf{\vMultiSubMaskedPct\%} of feeder-hours with $P_{\text{mean}}<0$ are masked by net-positive busbar load ($P_{\text{sub,mean}} \ge 0$; a partial-busbar lower bound wherever unmonitored sibling circuits coexist). On High-PV 49, the $200.9$\,A worst unmonitored $I_{\max}$ P99 across solar-export rankers is pinned by winter heating/load import on Feeder~45 ($200.89$\,A, where $89.8\%$ of top-1\% $I_{\max}$ hours occur in Nov--Feb and $0.0\%$ occur during $P_{\min}<0$). During High-PV Year-2 Ep.A reverse-flow hours ($61{,}499$\,h), active-to-apparent power factor $|P_{\text{mean}}|/S$ has median $0.990$ (interquartile range $0.956$--$0.998$), while $I_{\max}/I_{\text{3ph,bal}}(S)$ at $400$\,V has median $2.074$ (IQR $1.554$--$3.239$; $1.185$ relative to $|P_{\min}|$).
+\end{minipage}
+\end{table}
+\end{landscape}
+
+\FloatBarrier
+\bibliographystyle{elsarticle-num}
+\bibliography{references_v34,references_si_v34}
+
+\end{document}
