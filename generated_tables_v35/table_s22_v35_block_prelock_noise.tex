@@ -1,0 +1,57 @@
+\multicolumn{5}{l}{\textit{Part A. Block-length sensitivity ($B=2,000$; 351 post-warmup days partitioned into $N_{\mathrm{blk}}$ blocks, remainder appended to last block)}} \\
+Block length & 7-day ($N_{\mathrm{blk}}=50$, $+1$ d) & Own PV+HU vs PV kW: [7.40, 9.14] pp & Fix $\mathrm{S_0}$ P90 $\Delta$: [-16.12, 1.76] d/yr & --- \\
+Block length & 14-day ($N_{\mathrm{blk}}=25$, $+1$ d) & Own PV+HU vs PV kW: [7.23, 9.21] pp & Fix $\mathrm{S_0}$ P90 $\Delta$: [-12.86, 1.53] d/yr & --- \\
+Block length & 28-day ($N_{\mathrm{blk}}=12$, $+15$ d) & Own PV+HU vs PV kW: [6.82, 9.34] pp & Fix $\mathrm{S_0}$ P90 $\Delta$: [-10.47, 0.00] d/yr & --- \\
+\midrule
+\multicolumn{5}{l}{\textit{Part B. Year-1 5-fold LSO CV weight sweep (zero Year-2 peeking): raw censored Low-PV vs.\ non-censored Q90-tail \& Year-1 Res194}} \\
+Y1 LoPV-86 raw 0.25 (1/86 nz) (minmax) & $w_f=0.00, w_{\mathrm{P99}}=1.00$ ($K=20$) & $\Delta S_1=+59.26$ pp & $\Delta P_{99}=-8.46$ kW & Dom=95.3\% (Sub80: 99.6\%) \\
+Y1 LoPV-86 raw 0.25 (1/86 nz) (minmax) & $w_f=0.25, w_{\mathrm{P99}}=0.75$ ($K=20$) & $\Delta S_1=+59.26$ pp & $\Delta P_{99}=-8.46$ kW & Dom=95.3\% (Sub80: 99.6\%) \\
+Y1 LoPV-86 raw 0.25 (1/86 nz) (minmax) & $w_f=0.50, w_{\mathrm{P99}}=0.50$ ($K=20$) & $\Delta S_1=+59.26$ pp & $\Delta P_{99}=-8.46$ kW & Dom=95.3\% (Sub80: 99.6\%) \\
+Y1 LoPV-86 raw 0.25 (1/86 nz) (minmax) & $w_f=0.75, w_{\mathrm{P99}}=0.25$ ($K=20$) & $\Delta S_1=+59.26$ pp & $\Delta P_{99}=-8.46$ kW & Dom=95.3\% (Sub80: 99.6\%) \\
+Y1 LoPV-86 raw 0.25 (1/86 nz) (minmax) & $w_f=1.00, w_{\mathrm{P99}}=0.00$ ($K=20$) & $\Delta S_1=-2.02$ pp & $\Delta P_{99}=+1.37$ kW & Dom=18.4\% (Sub80: 9.1\%) \\
+Y1 LoPV-86 Q90 tail (47/86 nz) (minmax) & $w_f=0.00, w_{\mathrm{P99}}=1.00$ ($K=20$) & $\Delta S_1=+13.37$ pp & $\Delta P_{99}=-8.46$ kW & Dom=94.6\% (Sub80: 99.6\%) \\
+Y1 LoPV-86 Q90 tail (47/86 nz) (minmax) & $w_f=0.25, w_{\mathrm{P99}}=0.75$ ($K=20$) & $\Delta S_1=+6.79$ pp & $\Delta P_{99}=-6.61$ kW & Dom=90.7\% (Sub80: 96.3\%) \\
+Y1 LoPV-86 Q90 tail (47/86 nz) (minmax) & $w_f=0.50, w_{\mathrm{P99}}=0.50$ ($K=20$) & $\Delta S_1=+1.68$ pp & $\Delta P_{99}=-6.61$ kW & Dom=65.9\% (Sub80: 66.4\%) \\
+Y1 LoPV-86 Q90 tail (47/86 nz) (minmax) & $w_f=0.75, w_{\mathrm{P99}}=0.25$ ($K=20$) & $\Delta S_1=-1.61$ pp & $\Delta P_{99}=+0.00$ kW & Dom=36.8\% (Sub80: 36.4\%) \\
+Y1 LoPV-86 Q90 tail (47/86 nz) (minmax) & $w_f=1.00, w_{\mathrm{P99}}=0.00$ ($K=20$) & $\Delta S_1=-6.45$ pp & $\Delta P_{99}=+1.23$ kW & Dom=14.1\% (Sub80: 8.6\%) \\
+Y1 LoPV-86 Q90 tail (47/86 nz) (rank) & $w_f=0.00, w_{\mathrm{P99}}=1.00$ ($K=20$) & $\Delta S_1=+13.37$ pp & $\Delta P_{99}=-8.46$ kW & Dom=94.6\% (Sub80: 99.6\%) \\
+Y1 LoPV-86 Q90 tail (47/86 nz) (rank) & $w_f=0.25, w_{\mathrm{P99}}=0.75$ ($K=20$) & $\Delta S_1=+8.62$ pp & $\Delta P_{99}=-6.61$ kW & Dom=93.8\% (Sub80: 98.1\%) \\
+Y1 LoPV-86 Q90 tail (47/86 nz) (rank) & $w_f=0.50, w_{\mathrm{P99}}=0.50$ ($K=20$) & $\Delta S_1=+6.79$ pp & $\Delta P_{99}=-6.61$ kW & Dom=91.7\% (Sub80: 96.8\%) \\
+Y1 LoPV-86 Q90 tail (47/86 nz) (rank) & $w_f=0.75, w_{\mathrm{P99}}=0.25$ ($K=20$) & $\Delta S_1=-1.61$ pp & $\Delta P_{99}=+0.00$ kW & Dom=58.6\% (Sub80: 60.1\%) \\
+Y1 LoPV-86 Q90 tail (47/86 nz) (rank) & $w_f=1.00, w_{\mathrm{P99}}=0.00$ ($K=20$) & $\Delta S_1=-6.45$ pp & $\Delta P_{99}=+1.23$ kW & Dom=14.1\% (Sub80: 8.6\%) \\
+Y1 Res194 OOF 0.50 (75/194 nz) (minmax) & $w_f=0.00, w_{\mathrm{P99}}=1.00$ ($K=40$) & $\Delta S_1=+7.06$ pp & $\Delta P_{99}=+0.00$ kW & Dom=94.1\% (Sub80: 99.7\%) \\
+Y1 Res194 OOF 0.50 (75/194 nz) (minmax) & $w_f=0.25, w_{\mathrm{P99}}=0.75$ ($K=40$) & $\Delta S_1=+10.97$ pp & $\Delta P_{99}=+4.85$ kW & Dom=54.2\% (Sub80: 37.2\%) \\
+Y1 Res194 OOF 0.50 (75/194 nz) (minmax) & $w_f=0.50, w_{\mathrm{P99}}=0.50$ ($K=40$) & $\Delta S_1=+16.69$ pp & $\Delta P_{99}=+4.85$ kW & Dom=36.1\% (Sub80: 17.9\%) \\
+Y1 Res194 OOF 0.50 (75/194 nz) (minmax) & $w_f=0.75, w_{\mathrm{P99}}=0.25$ ($K=40$) & $\Delta S_1=+17.80$ pp & $\Delta P_{99}=+4.85$ kW & Dom=31.9\% (Sub80: 17.9\%) \\
+Y1 Res194 OOF 0.50 (75/194 nz) (minmax) & $w_f=1.00, w_{\mathrm{P99}}=0.00$ ($K=40$) & $\Delta S_1=+19.04$ pp & $\Delta P_{99}=+8.82$ kW & Dom=18.7\% (Sub80: 7.2\%) \\
+Y1 Res194 OOF 0.50 (75/194 nz) (rank) & $w_f=0.00, w_{\mathrm{P99}}=1.00$ ($K=40$) & $\Delta S_1=+7.06$ pp & $\Delta P_{99}=+0.00$ kW & Dom=94.1\% (Sub80: 99.7\%) \\
+Y1 Res194 OOF 0.50 (75/194 nz) (rank) & $w_f=0.25, w_{\mathrm{P99}}=0.75$ ($K=40$) & $\Delta S_1=+11.32$ pp & $\Delta P_{99}=-14.36$ kW & Dom=65.8\% (Sub80: 62.5\%) \\
+Y1 Res194 OOF 0.50 (75/194 nz) (rank) & $w_f=0.50, w_{\mathrm{P99}}=0.50$ ($K=40$) & $\Delta S_1=+12.99$ pp & $\Delta P_{99}=+4.85$ kW & Dom=48.3\% (Sub80: 25.5\%) \\
+Y1 Res194 OOF 0.50 (75/194 nz) (rank) & $w_f=0.75, w_{\mathrm{P99}}=0.25$ ($K=40$) & $\Delta S_1=+16.69$ pp & $\Delta P_{99}=+4.85$ kW & Dom=30.6\% (Sub80: 17.3\%) \\
+Y1 Res194 OOF 0.50 (75/194 nz) (rank) & $w_f=1.00, w_{\mathrm{P99}}=0.00$ ($K=40$) & $\Delta S_1=+19.04$ pp & $\Delta P_{99}=+8.82$ kW & Dom=18.7\% (Sub80: 7.2\%) \\
+\midrule
+\multicolumn{5}{l}{\textit{Part C. Complete Year-2 High-PV cross-budget ($K \in \{8,12,16,20,24,28\}$ mean) sensitivity across $w_f \in [0, 1]$ vs.\ installed PV kW}} \\
+Y2 Hi-49 mean ($K=8$--$28$, minmax) & $w_f=0.00, w_{\mathrm{P99}}=1.00$ & Mean $\Delta$Cap=+0.60 pp & Mean $\Delta P_{99}=-0.84$ kW & Mean $\Delta$FA=-3.5 d \\
+Y2 Hi-49 mean ($K=8$--$28$, minmax) & $w_f=0.25, w_{\mathrm{P99}}=0.75$ & Mean $\Delta$Cap=+2.42 pp & Mean $\Delta P_{99}=-2.51$ kW & Mean $\Delta$FA=-22.2 d \\
+Y2 Hi-49 mean ($K=8$--$28$, minmax) & $w_f=0.50, w_{\mathrm{P99}}=0.50$ & Mean $\Delta$Cap=+3.75 pp & Mean $\Delta P_{99}=-0.26$ kW & Mean $\Delta$FA=-33.5 d \\
+Y2 Hi-49 mean ($K=8$--$28$, minmax) & $w_f=0.75, w_{\mathrm{P99}}=0.25$ & Mean $\Delta$Cap=+5.48 pp & Mean $\Delta P_{99}=+5.12$ kW & Mean $\Delta$FA=-60.2 d \\
+Y2 Hi-49 mean ($K=8$--$28$, minmax) & $w_f=1.00, w_{\mathrm{P99}}=0.00$ & Mean $\Delta$Cap=+6.95 pp & Mean $\Delta P_{99}=+12.06$ kW & Mean $\Delta$FA=-88.2 d \\
+Y2 Hi-49 mean ($K=8$--$28$, rank) & $w_f=0.00, w_{\mathrm{P99}}=1.00$ & Mean $\Delta$Cap=+0.60 pp & Mean $\Delta P_{99}=-0.84$ kW & Mean $\Delta$FA=-3.5 d \\
+Y2 Hi-49 mean ($K=8$--$28$, rank) & $w_f=0.25, w_{\mathrm{P99}}=0.75$ & Mean $\Delta$Cap=+2.45 pp & Mean $\Delta P_{99}=-2.08$ kW & Mean $\Delta$FA=-25.0 d \\
+Y2 Hi-49 mean ($K=8$--$28$, rank) & $w_f=0.50, w_{\mathrm{P99}}=0.50$ & Mean $\Delta$Cap=+5.45 pp & Mean $\Delta P_{99}=+2.83$ kW & Mean $\Delta$FA=-62.8 d \\
+Y2 Hi-49 mean ($K=8$--$28$, rank) & $w_f=0.75, w_{\mathrm{P99}}=0.25$ & Mean $\Delta$Cap=+6.58 pp & Mean $\Delta P_{99}=+8.80$ kW & Mean $\Delta$FA=-77.8 d \\
+Y2 Hi-49 mean ($K=8$--$28$, rank) & $w_f=1.00, w_{\mathrm{P99}}=0.00$ & Mean $\Delta$Cap=+6.95 pp & Mean $\Delta P_{99}=+12.06$ kW & Mean $\Delta$FA=-88.2 d \\
+\midrule
+\multicolumn{5}{l}{\textit{Part D. Day-ahead NWP GHI multiplicative noise stress test ($\sigma_{\mathrm{GHI}} \in \{0.00, 0.15, 0.25\}$, Fixed $\mathrm{S_0}$ Top-20)}} \\
+GHI noise $\sigma=0.00$ & Full\_Env\_30F & AUROC=0.956 & Cap=29.46\% & FA=7.39 (141 d) \\
+GHI noise $\sigma=0.00$ & PV\_Add\_30F & AUROC=0.958 & Cap=29.55\% & FA=8.28 (158 d) \\
+GHI noise $\sigma=0.00$ & Persist\_NWP\_24h & AUROC=0.947 & Cap=17.33\% & FA=7.12 (136 d) \\
+GHI noise $\sigma=0.00$ & S0\_PV\_HU & AUROC=0.973 & Cap=29.01\% & FA=10.95 (209 d) \\
+GHI noise $\sigma=0.15$ & Full\_Env\_30F & AUROC=0.953 & Cap=26.43\% & FA=8.10 (155 d) \\
+GHI noise $\sigma=0.15$ & PV\_Add\_30F & AUROC=0.955 & Cap=26.15\% & FA=8.40 (160 d) \\
+GHI noise $\sigma=0.15$ & Persist\_NWP\_24h & AUROC=0.946 & Cap=16.21\% & FA=8.11 (155 d) \\
+GHI noise $\sigma=0.15$ & S0\_PV\_HU & AUROC=0.971 & Cap=25.28\% & FA=9.05 (173 d) \\
+GHI noise $\sigma=0.25$ & Full\_Env\_30F & AUROC=0.947 & Cap=22.77\% & FA=8.26 (158 d) \\
+GHI noise $\sigma=0.25$ & PV\_Add\_30F & AUROC=0.949 & Cap=22.43\% & FA=8.59 (164 d) \\
+GHI noise $\sigma=0.25$ & Persist\_NWP\_24h & AUROC=0.944 & Cap=13.88\% & FA=8.62 (165 d) \\
+GHI noise $\sigma=0.25$ & S0\_PV\_HU & AUROC=0.967 & Cap=21.66\% & FA=9.01 (172 d) \\

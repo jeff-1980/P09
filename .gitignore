@@ -11,3 +11,5 @@ Thumbs.db
 *.toc
 data_raw/
 panel_joined.parquet
+qa_v*_pages/
+P09_SEGAN_v*_submission.zip
