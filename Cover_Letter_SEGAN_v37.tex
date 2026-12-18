@@ -1,0 +1,46 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\begin{document}
+\IfFileExists{generated_tables_v37/v37_scalars.tex}{\input{generated_tables_v37/v37_scalars}}{}
+
+\noindent\textbf{Yi Wang}\\
+College of Engineering, Lishui University\\
+1 Xueyuan Road, Lishui, Zhejiang 323000, People's Republic of China\\
+E-mail: jefflsxy@lsu.edu.cn \quad ORCID: \href{https://orcid.org/0009-0003-3433-4981}{0009-0003-3433-4981}\\
+
+\vspace{0.8em}
+\noindent December 18, 2026\\
+
+\noindent Editorial Office\\
+\textit{Sustainable Energy, Grids and Networks} (Elsevier)\\
+
+\vspace{0.8em}
+\noindent\textbf{Dear Editor-in-Chief and Editorial Board,}
+
+\vspace{0.6em}
+Please consider the manuscript entitled \textit{``Quantifying Reverse-Flow Frequency, Feeder-Head Export, and False-Alarm Trade-Offs Under Fixed Meter Budgets in High-Photovoltaic Low-Voltage Grids''} for publication in \textit{Sustainable Energy, Grids and Networks} as an original Research Paper.
+
+Low-voltage (LV) distribution system operators routinely prioritize feeder-head meter rollouts toward circuits with large installed rooftop photovoltaic (PV) capacity, yet meter-allocation rules and post-installation operational reverse-flow alert pipelines are rarely evaluated together end-to-end under strict spatial and temporal transfer. Using $3.49$ million retained hourly observations across 200 German LV feeders (121 secondary substations; 194 residential-mixed circuits and 6 zero-housing commercial circuits) over April 2023--March 2025, this work pairs leave-substation-out transfer with deterministic residual gradient-boosted trees and daylight-gated weekly Adaptive Conformal Inference (ACI) threshold feedback to quantify three coupled engineering trade-offs:
+
+\begin{enumerate}
+  \item \textbf{Bilinear solar physics vs.\ additive covariate expansion:} Expanding a 3-feature linear baseline to a 24-feature additive linear model across weather, calendar, and distributed energy resource (DER) covariates leaves unseen-substation $P_{\min}$ root-mean-square error virtually unchanged (\vPlainLRRmse\ vs.\ \vAddTwoFourRmse\,kW; verified invariant within $<0.0002$\,kW across unscaled Ridge, standardized Ridge, and ordinary least squares). Adding only the single bilinear PV--irradiance term ($C_{\mathrm{PV}}\cdot I_{\mathrm{GHI}}$) to the 24-feature additive model lowers RMSE to \vAddTwoFiveRmse\,kW (\vRecAddTwoFivePct\% of the reduction to 30-feature residual trees, \vPvaRmse\,kW), while parsimonious two-term $\mathrm{S_0}$ yields an extra $0.31$\,kW out-of-support RMSE reduction (\vSZeroRmse\,kW, \vRecFromAddPct\%). Under a fixed Stage-2 scorer, observed residual-tree Stage-1 placement gains over PV-density and bilinear rules remain below $1$ percentage point under extrapolation ($+0.89$ and $+0.92$\,pp, though formal $\pm 2.0$\,pp equivalence is not established on 43 substations; formal equivalence is supported at $K=80$ on Res194).
+  \item \textbf{Multi-objective budget allocation and scope boundaries:} At $K=20$ meters on the unseen High-PV cohort ($n=49$), per-household frequency ranking leaves higher worst-case unmonitored peak export ($78.9$ vs.\ $67.8$\,kW for installed PV capacity ranking), whereas installed-capacity ranking misses residential export frequency (\vPvKwLinCap\% vs.\ \vLinOwnCap\% end-to-end capture). A representative severity-prioritised policy ($w_f=0.25, w_{\mathrm{P99}}=0.75$) achieves \vTZeroDomMin\%--\vTZeroDomMax\% three-metric weak dominance over capacity ranking under substation cluster bootstrap (\vTZeroSubEightyMin\%--\vTZeroSubEightyMax\% under deduplicated 80\% without-replacement substation subsampling) across budgets $K=8$--$24$, before tapering at $K=28$ (\vTZeroDomKTwoEight\% cluster / \vTZeroSubEightyKTwoEight\% subsampled) and reversing on a disjoint Moderate-PV subgroup ($n=31$).
+  \item \textbf{Daylight-gated prospective screening and registry currency:} Under uniform physical daylight gating ($0$\,h nighttime false positives across all scorers) and explicit separation of weekly-batch-compatible vs.\ edge/daily telemetry methods, weather-conditioned models outperform daylight climatology (\vClimCap\%) and persistence baselines. Matched-false-alarm comparisons across 67 reported operating points clarify that simpler rolling quantiles achieve $+0.29$--$4.35$\,pp higher pooled capture than weekly ACI (67/67 comparisons), whereas ACI tightens same-rule nominal false-positive tracking and lowers cross-feeder dispersion in 66/67 comparisons. Causal post-meter feeder-local ordinary least squares matches $\mathrm{S_0}$ after warmup (\vOlsCap\%, \vOlsFaDays\ vs.\ \vLinFaDays\ false-alarm days in Year~2), while cross-feeder models cover initial post-installation weeks and residual trees cut Year-2 cohort false-alarm days to \vFeFixFaDays--\vPvaFixFaDays\ on a fixed shortlist (with swapped-year temporal-reversal boundaries transparently reported). Across 23 feeders undergoing $\ge 15$\,kW PV additions, updating frozen DER registries lowers high-irradiance error by \vExpFourPvaUpdDelta\,kW ($17.93 \rightarrow 13.13$\,kW; unadjusted $P = 0.047$, Holm-adjusted $P = \vExpFourPvaPHolm$; out-of-sample five-fold placebo difference-in-differences $P = \vExpFourDidPMin$--\vExpFourDidPMax).
+\end{enumerate}
+
+All deterministic scripts, \vNumCsvFiles\ MD5-verified canonical CSV tables, pinned environment locks, and automated consistency verifiers accompany this submission and are derived exclusively from the public CC-BY-4.0 FeederBW Zenodo dataset without human or animal subjects. Both authors (Yi Wang, College of Engineering, Lishui University; Yongqing Tang, School of Physics, Mechanics and Electronics, Longyan University, Longyan, Fujian, People's Republic of China) have read and approved the final manuscript and its submission to \textit{Sustainable Energy, Grids and Networks}. This manuscript has not been published previously and is not under consideration elsewhere. The authors declare no competing financial or personal interests. Thank you for your time and consideration.
+
+\vspace{1.0em}
+\noindent Sincerely,\\
+\textbf{Yi Wang}\\
+Corresponding author (on behalf of Yi Wang and Yongqing Tang)
+
+\end{document}

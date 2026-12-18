@@ -1,0 +1,5 @@
+filename,bytes,md5
+v36_expA_bilinear_interaction_ablation.csv,1917,ad7a3fb74600d83bfb009cb817742a29
+v36_expA_regularization_invariance.csv,1253,14bb00092d79908fdc79eaf26908ebea
+v36_expB_aci_vs_rq_dense_frontier.csv,111947,b7eb20e15524e1525806432ba081f228
+v36_expB_aci_vs_rq_matched_summary.csv,25329,0d0170212fc6bf64948ebc5ee8c9899c

@@ -1,0 +1,5 @@
+One solar-irradiance interaction closes 92% of additive linear-to-tree error gap
+Tree placement beats photovoltaic-density ranking by under 1 percentage point
+Severity-weighted ranking beats capacity ranking across 8 to 24 meters
+Daylight-gated rolling quantiles and conformal feedback trade capture for parity
+Stale photovoltaic registries drive post-upgrade feeder error shifts
