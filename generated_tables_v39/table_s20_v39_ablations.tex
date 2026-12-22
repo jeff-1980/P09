@@ -1,0 +1,23 @@
+Weather\_Calendar & Averaged\_Y1\_Cal & 29.55 & 30.47 & +0.92 & Kendall\_tau\_vs\_PVHU=0.814 \\
+Weather\_Calendar & Local\_Substation\_Y1\_Cal & 29.55 & 30.47 & +0.92 & Kendall\_tau\_vs\_PVHU=0.794 \\
+Linear\_and\_Battery & Plain\_LR\_3F & 19.28 & 19.24 & +11.19 & Worst\_Unmon\_P99\_kW=121.319 \\
+Linear\_and\_Battery & Plain\_LR\_3F+PVxGHI (4F) & 29.55 & 29.18 & +0.92 & Worst\_Unmon\_P99\_kW=78.928 \\
+Linear\_and\_Battery & Additive\_LR\_24F & 21.24 & 10.28 & +9.24 & Worst\_Unmon\_P99\_kW=121.319 \\
+Linear\_and\_Battery & Additive\_LR\_24F+PVxGHI (25F) & 31.66 & 31.06 & $-$1.19 & Worst\_Unmon\_P99\_kW=84.530 \\
+Linear\_and\_Battery & S0\_PV\_HU\_Bilinear & 29.55 & 29.01 & +0.92 & Worst\_Unmon\_P99\_kW=78.928 \\
+Linear\_and\_Battery & S0\_PV\_Bat\_HU\_Battery & 29.55 & 29.01 & +0.92 & Worst\_Unmon\_P99\_kW=78.928 \\
+Linear\_and\_Battery & Rule\_PV\_minus\_HalfBat\_per\_HU & 30.18 & 30.18 & +0.29 & Worst\_Unmon\_P99\_kW=84.530 \\
+Stage1\_Cutoff\_Sweep & s1\_thr=0.25 & 29.62 & 28.48 & $-$1.14 & Kendall\_tau\_S0\_vs\_PVA=0.760 \\
+Stage1\_Cutoff\_Sweep & s1\_thr=0.50 & 29.55 & 30.47 & +0.92 & Kendall\_tau\_S0\_vs\_PVA=0.818 \\
+Stage1\_Cutoff\_Sweep & s1\_thr=0.75 & 29.55 & 30.47 & +0.92 & Kendall\_tau\_S0\_vs\_PVA=0.845 \\
+Stage1\_Cutoff\_Sweep & s1\_thr=1.00 & 29.55 & 30.47 & +0.92 & Kendall\_tau\_S0\_vs\_PVA=0.855 \\
+EpA\_Threshold\_Sweep & EpA<=-0.50 (prev=20.3\%) & 27.92 & 28.78 & +0.86 & PV\_kW\_Cap\_pct=24.852 \\
+EpA\_Threshold\_Sweep & EpA<=-0.75 (prev=17.2\%) & 28.23 & 29.11 & +0.88 & PV\_kW\_Cap\_pct=23.368 \\
+EpA\_Threshold\_Sweep & EpA<=-1.00 (prev=14.4\%) & 29.55 & 30.47 & +0.92 & PV\_kW\_Cap\_pct=22.767 \\
+EpA\_Threshold\_Sweep & EpA<=-1.50 (prev=9.7\%) & 33.71 & 34.56 & +0.86 & PV\_kW\_Cap\_pct=24.188 \\
+\midrule
+\multicolumn{6}{l}{\textit{Ridge Regularization \& Standardization Audit on Dual-LSO $P_{\min}$ RMSE ($N_{\mathrm{train}}=751,778$\,h, $N_{\mathrm{test}}=426,272$\,h)}} \\
+Ridge\_Scale\_Check & S0\_PV\_HU & Unsc.\ $\lambda=10$: 11.3811 & OLS $\lambda=0$: 11.3811 & Std.+Ridge: 11.3812 & $|\Delta|<0.0002$ kW \\
+Ridge\_Scale\_Check & Additive\_LR\_24F & Unsc.\ $\lambda=10$: 19.6718 & OLS $\lambda=0$: 19.6718 & Std.+Ridge: 19.6719 & $|\Delta|<0.0002$ kW \\
+Ridge\_Scale\_Check & Plain\_LR\_3F+PVxGHI & Unsc.\ $\lambda=10$: 11.8887 & OLS $\lambda=0$: 11.8887 & Std.+Ridge: 11.8888 & $|\Delta|<0.0001$ kW \\
+Ridge\_Scale\_Check & Additive\_LR\_24F+PVxGHI & Unsc.\ $\lambda=10$: 11.6889 & OLS $\lambda=0$: 11.6889 & Std.+Ridge: 11.6889 & $|\Delta|<0.0001$ kW \\

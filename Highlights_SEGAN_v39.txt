@@ -1,0 +1,5 @@
+Model value depends on decision stage, meter budget, and operational objective
+One solar-irradiance interaction closes 92% of additive linear-to-tree error gap
+Severity-weighted ranking improves joint risk below 50% feeder budget coverage
+Residual trees cut alert days while pure-local regression needs no registry
+Rolling quantiles raise capture while conformal feedback equalizes feeder risk
