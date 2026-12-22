@@ -31,7 +31,7 @@ import pyarrow.parquet as pq
 from scipy.stats import spearmanr
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-BASE = Path(r"d:\audit_data\grid_p09")
+BASE = Path(os.environ.get("P09_DATA_DIR", str(Path(__file__).resolve().parent.parent))).resolve()
 R3_DIR = BASE / "results_r3"
 V34_DIR = BASE / "results_v34"
 OUT_DIR = BASE / "results_v39"

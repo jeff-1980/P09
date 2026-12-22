@@ -536,7 +536,7 @@ def write_requirements_lock(out_path: Path) -> None:
 
 def main() -> None:
     t0 = time.time()
-    BASE = Path(r"d:\audit_data\grid_p09")
+    BASE = Path(os.environ.get("P09_DATA_DIR", str(Path(__file__).resolve().parent.parent))).resolve()
     R3_DIR = BASE / "results_r3"
     OUT_DIR = BASE / "results_v34"
     OUT_DIR.mkdir(parents=True, exist_ok=True)

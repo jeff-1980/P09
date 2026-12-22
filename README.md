@@ -1,54 +1,55 @@
-# Reproducibility Package — FeederBW v1.1 Decision-Oriented Meter Placement & Reverse-Flow Screening (`v39.0`, Canonical `30F` for SEGAN)
+# Reproducibility Package — FeederBW v1.1 Decision-Oriented Meter Placement & Reverse-Flow Screening (`v40.0`, Canonical `30F` for SEGAN)
 
 **Manuscript:** *Decision-Oriented Meter Placement and Reverse-Flow Screening in High-Photovoltaic Low-Voltage Networks Under Fixed Budgets*  
 **Target Journal:** *Sustainable Energy, Grids and Networks* (SEGAN, Elsevier)  
 **Authors:** Yi Wang (College of Engineering, Lishui University; ORCID: 0009-0003-3433-4981), Yongqing Tang (School of Physics, Mechanics and Electronics, Longyan University)  
 **Date:** December 22, 2026  
-**Frozen Release Tag:** `v39.0` (`https://github.com/jeff-1980/P09/releases/tag/v39.0`)
+**Frozen Release Tag:** `v40.0` (`https://github.com/jeff-1980/P09/releases/tag/v40.0`)
 
 ---
 
-## Release `v39.0` Canonical Scope & End-to-End Deterministic Suite
+## Release `v40.0` Canonical Scope & Final Audit Closures (`AUD-01`–`AUD-12`)
 
-Release `v39.0` preserves all `v38.0` code-vs-text audit closures and upgrades the manuscript with a constructive, stage-dependent decision framework (*"where model complexity pays off"*) backed by **46 MD5-verified deterministic CSV tables** (`38` in `results_v34/` + `4` Exp A/B ablations in `results_v36/` + `4` Exp C/D/E targeted diagnostics in `results_v39/`):
-- **Decision-oriented framing & 6-stage DSO matrix (Main Table 6):** Maps where physics-informed parsimony suffices (Stage-1 placement) versus where nonlinear residual trees and local adaptation deliver measurable operational value (post-installation cold-start coverage, `24.4–32.5%` Year-2 fixed-list false-alarm reduction, zero-registry steady-state screening, and calibrated risk parity).
-- **Explicit statistical distinctions:** Separates superiority testing from TOST ($\pm 2.0$\,pp) equivalence testing (High-PV 43 substations inconclusive vs. Res194 $K=80$ formally equivalent at $P_{\text{TOST}}<0.001$, $K=40$ $P_{\text{TOST}}=0.021$, $K=20$ $P_{\text{TOST}}=0.215$), and separates Holm-supported mean FA-day reductions (`-8.65 d/yr`, $P_{\text{Holm}}=0.015$, all `5/33` re-rank survivors) from directionally large but multiplicity-uncertain capture gains (`+8.29 pp`, $P_{\text{Holm}}=0.097$).
-- **Exp C (`Table S24`, `results_v39/v39_expC_*.csv`):** Isolates the exact failure-boundary mechanism for `T0_Weighted_25f_75p99` vs. `Rule_PV_kW`—budget coverage ratio ($K/N \lesssim 50\%$) and predicted-frequency zero-censoring (`2.0%` on High-PV 49 vs. `35.5%` on Mod-PV Disj-31), with feeder-level rank crossovers (Feeders 153, 97, 137).
-- **Exp D (`Table S25`, `results_v39/v39_expD_pure_local_ols_control.csv`):** Pure feeder-local OLS without week-0 `S0` fallback, `tau_init`, or `N_HU` normalization (`Local_OLS_PureLocal_ZeroReg`) preserves identical feeder-mean AUROC (`0.980` Year 2 / `0.981` Year 1) and alerts with or without `N_HU` scaling, cleanly separating cold-start weeks (`w < 2`) from zero-registry steady-state screening (`w >= 2` and `w >= 4`).
-- **Exp E (`Table S26`, `results_v39/v39_expE_timescale_sensitivity.csv`):** Brackets 1-minute intra-hour excursions (`Ep.A`, `61,397 h`) against sustained reverse-minute shares ($\ge 15$\,min `97.8%` retained; $\ge 30$\,min `92.5%` retained) and 60-minute hourly means (`P_mean/HU <= -0.5, -1.0`; transparently noting non-reconstruction of 15-min rolling block averages), confirming all Stage-1 and Stage-2 findings across all five timescales (`0 h` nighttime FP).
+Release `v40.0` is the final SEGAN submission freeze closing all 12 items from the independent three-reviewer mock peer review and 48-budget code/data recomputation audit, backed by **47 MD5-verified deterministic CSV tables** (`38` in `results_v34/` + `4` Exp A/B ablations in `results_v36/` + `4` Exp C/D/E diagnostics in `results_v39/` + `1` post-hoc 48-budget crossover scan in `results_v40/`):
+- **Scorer vs. calibration scope (`AUD-01`, Table S25):** Scopes registry independence strictly to post-warmup feeder-local OLS *scoring* (no DER capacity or household scaling in scorer), while explicitly disclosing that weekly negative-buffer updates and ACI feedback still require household-normalized Ep.A event labels (or equivalent external feedback).
+- **Budget & shortlist composition (`AUD-02`, Table S24 Panel C):** Replaces any general `50%` coverage cutoff with observed budget behavior and a post-hoc $K=1$–$48$ diagnostic (`results_v40/v40_posthoc_highpv49_k1_48.csv`): on High-PV 49, 25/75 outperforms capacity at $K=8$–$24$ and post-hoc $K=25, 26$ ($51.0$–$53.1\%$, $-10$ FA days via Fdr 150 vs. Fdr 26) before admitting Fdr 104 at $K=27$ ($+8$ d, $K=28$ $+9$ d); decomposes $K=20$ cluster weak dominance (`94.15% = 19.40%` exact ties `+ 74.75%` $\ge 1$ strict improvement; `62.30%` strictly better on all 3); reports Res194 $K=40$ (`20.6%`, `23.5%` sub-80%) and Mod-PV $K=20$ counterexamples.
+- **Inference, endpoint & window alignment (`AUD-03`–`AUD-07`, `AUD-09`–`AUD-11`):** Per-model Res194 unadjusted $P_{\text{FA}}$ (`0.0004–0.0043` PV+HU; `0.0006–0.0139` Full-env.) plus 39-row single-family Holm sensitivity; Table S26 explicitly framed as Ep.A intersected with reverse-minute shares (`rev_frac >= 0.25 / 0.50`, complete 60-min retention `97.81% / 92.52%`, not consecutive duration); Swapped Year-1 Saturday start (`352 / 338 d` post-warmup windows); historical hourly screening replay conditional on timely forecasts; explicit separation of non-event FA feeder-days (`-24.4%` to `-32.5%`) vs. total FP hours (`-4.5%` to `-5.7%`); zero-pilot PV/HU Stage-1 coverage (`57.57%`) & $\mathrm{S_0}$ week 0–1 cold-start FPR (`9.86%`); full 109-point Table S8B grid (`108/109`, `106/109`, `104/109`); exact $K=20$ P99 reduction (`4.5%`, `-3.04 kW`).
 
-### 1. Single-Command Verification & Submission Packaging (`verify_all_v39.py`)
+### 1. Clean-Checkout Verification vs. Post-Compile Strict Gate (`AUD-08`)
+- **Clean git-tag checkout (verifies all 47 MD5-checked CSVs, TeX/BibTeX/Highlights, rendered PDFs, Abstract `<=250` words, single-page Table S13; skips absent `.log` files cleanly):**
 ```bash
-python scripts/verify_all_v39.py
+python scripts/verify_all_v40.py
 ```
-Verifies all **46 canonical CSV tables** (`38` in `results_v34/` + `4` in `results_v36/` + `4` in `results_v39/`) against their MD5 manifests, enforces the SEGAN `<= 250`-word rendered PDF Abstract gate (`234` words), checks upgraded title/6-stage matrix/Exp C–E wiring & two-author/AI disclosure consistency, enforces BibTeX closure (`references_v39.bib`, `references_si_v39.bib`), enforces `0` `"Float too large"` warnings, `0` `"Overfull \hbox"` > 12 pt, single-page SI Table S13, and `0` out-of-bounds clipped text blocks across every rendered page of Main (28 pp.), SI (40 pp.), and Cover Letter (2 pp.), and packages `P09_SEGAN_v39_submission.zip` (49 files, attached to GitHub Release `v39.0`).
-
-### 2. Four-Script Deterministic Empirical Pipeline (`panel_joined.parquet` -> 46 Verified CSVs)
-After constructing `panel_joined.parquet` via `scripts/00_build_panel_from_zenodo.py` (Zenodo FeederBW v1.1 `10.5281/zenodo.19550073` & v1.0 `10.5281/zenodo.17831177`), the full canonical empirical suite runs deterministically in four commands (`seed=42`, LightGBM `deterministic=True`, `force_row_wise=True`, `num_threads=4`):
+- **After local LaTeX compilation (enforces `0` Float too large and `0` Overfull `\hbox` > 12 pt on all 3 logs):**
 ```bash
+python scripts/32_build_v40_submission.py
+python scripts/verify_all_v40.py --require-logs
+```
+
+### 2. Portable Deterministic Empirical Pipeline (`panel_joined.parquet` -> 47 Verified CSVs)
+All empirical scripts resolve the repository root automatically (override via `P09_DATA_DIR=/path/to/data` if data lives outside the checkout) and execute deterministically (`seed=42`, LightGBM `deterministic=True`, `force_row_wise=True`, `num_threads=4`):
+```bash
+python scripts/00_build_panel_from_zenodo.py
 python scripts/17_run_v34_canonical.py
 python scripts/18_run_v34_confirmations_and_exp4.py
 python scripts/25_run_v36_targeted_ablations.py
 python scripts/30_run_v39_targeted_diagnostics.py
+python scripts/33_independent_audit_k1_48_v40.py --data . --repo .
 ```
 
-### 3. Tables, 600-DPI Vector/Raster Figures & `v39` Manuscript Artifacts
-```bash
-python scripts/27_generate_v37_figures.py
-python scripts/31_build_v39_submission.py
-python scripts/verify_all_v39.py
-```
-- **Main Manuscript & Cover Letter:** `main_v39_segan.{tex,pdf}` (28 pp.), `Cover_Letter_SEGAN_v39.{tex,pdf}` (2 pp.), `Highlights_SEGAN_v39.txt`
-- **Supplementary Information:** `Supplementary_Information_v39_SEGAN.{tex,pdf}` (40 pp., Notes 1–5 & Tables S1A–S26 including single-page Table S13 and new Tables S24–S26)
-- **Generated LaTeX Tables & Macros:** `generated_tables_v39/` (`table2`–`table5`, `table_s8`–`table_s26`, `v39_scalars.tex`)
-- **Figures (`figures_v39/`):** `fig1_v39_pipeline_overview` through `fig6_v39_unified_exp4_staleness` (600-DPI `.pdf`/`.png` + vector `.svg` for Fig. 1)
+### 3. `v40` Manuscript Artifacts
+- **Main Manuscript & Cover Letter:** `main_v40_segan.{tex,pdf}`, `Cover_Letter_SEGAN_v40.{tex,pdf}`, `Highlights_SEGAN_v40.txt`
+- **Supplementary Information:** `Supplementary_Information_v40_SEGAN.{tex,pdf}` (Notes 1–5 & Tables S1A–S26 including single-page Table S13 and expanded Tables S8B, S19B, S24–S26)
+- **Generated LaTeX Tables & Macros:** `generated_tables_v40/`
+- **Figures (`figures_v40/`):** `fig1_v40_pipeline_overview` through `fig6_v40_unified_exp4_staleness` (600-DPI `.pdf`/`.png` + vector `.svg` for Fig. 1)
+- **Submission Bundle:** `P09_SEGAN_v40_submission.zip` (49 files, attached to GitHub Release `v40.0`)
 - **Environment Lock:** `requirements_lock.txt` (`python==3.14.6`, `lightgbm==4.6.0`, `numpy==2.5.1`, `pandas==3.0.3`, `scipy==1.18.0`, `scikit-learn==1.9.0`, `matplotlib==3.11.2`; full freeze in `results_v34/requirements_lock_v34.txt`)
 
 ---
 
-## Historical Provenance (`v38.0`, `v37.0`, `v35.0`, `v34.0`, `v33.0` & `v30.0` Archives)
+## Historical Provenance (`v39.0`–`v30.0` Archives)
 
-Historical `v21`–`v38` manuscripts, scripts, notebooks, `results_v33/`, `results_v34/`, `results_v36/`, `tables/results*` archives, `generated_tables_v13`–`v38`, `figures_v21`–`v38`, and `verify_all_v23`–`v38.py` remain preserved intact in this repository with zero deletions for full audit lineage.
+Historical `v21`–`v39` manuscripts, scripts, notebooks, `results_v33/`, `results_v34/`, `results_v36/`, `results_v39/`, `tables/results*` archives, `generated_tables_v13`–`v39`, `figures_v21`–`v39`, and `verify_all_v23`–`v39.py` remain preserved intact in this repository with zero deletions for full audit lineage.
 
 ---
 

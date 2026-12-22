@@ -26,7 +26,7 @@ from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-BASE = Path(r"d:\audit_data\grid_p09")
+BASE = Path(os.environ.get("P09_DATA_DIR", str(Path(__file__).resolve().parent.parent))).resolve()
 R3_DIR = BASE / "results_r3"
 V34_DIR = BASE / "results_v34"
 OUT_DIR = BASE / "results_v36"
